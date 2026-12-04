@@ -60,7 +60,7 @@ function HintLayer() {
       if (e.pointerType === 'touch') return
       const next = e.target.closest?.('[data-hint]') ?? null
       if (next !== pressed) pressed = null
-      if (next === target || next === pressed) return
+      if (next === target || (next && next === pressed)) return
       hide()
       if (!next) return
       target = next
