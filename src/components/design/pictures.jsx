@@ -38,6 +38,23 @@ export function ContactPicture({ layout }) {
   )
 }
 
+// The photo's shape on its own, with a person inside
+export function PhotoShapePicture({ shape }) {
+  const frame = {
+    circle: <circle className="pic-photo" cx="20" cy="26" r="14"/>,
+    rounded: <rect className="pic-photo" x="6" y="12" width="28" height="28" rx="7"/>,
+    square: <rect className="pic-photo" x="6" y="12" width="28" height="28"/>,
+    portrait: <rect className="pic-photo" x="9" y="7" width="22" height="38" rx="2"/>,
+  }[shape]
+  return (
+    <svg viewBox="0 0 40 52" width="40" height="52" aria-hidden="true">
+      {frame}
+      <circle className="pic-person" cx="20" cy="22" r="5"/>
+      <path className="pic-person" d="M11 36c1.5-4.5 5-7 9-7s7.5 2.5 9 7z"/>
+    </svg>
+  )
+}
+
 export function LayoutPicture({ layout }) {
   if (layout === 'margin') {
     return (

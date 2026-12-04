@@ -2,11 +2,11 @@ import { memo } from 'react'
 import texts from '../../locales/index.js'
 import { designChoices } from '../../data/design.js'
 import { isCustomized, lookInfo } from '../../templates/looks.js'
-import { ArrowIcon, LayoutIcon, PersonIcon } from '../Icons.jsx'
+import { ArrowIcon, LayoutIcon, PersonIcon, PhotoIcon } from '../Icons.jsx'
 import { Thumbnail } from '../TemplatePicker.jsx'
 import Segmented from '../Segmented.jsx'
 import OptionTiles from './OptionTiles.jsx'
-import { ContactPicture, LayoutPicture } from './pictures.jsx'
+import { ContactPicture, LayoutPicture, PhotoShapePicture } from './pictures.jsx'
 
 function Group({ title, icon: Icon, open, children }) {
   return (
@@ -49,7 +49,6 @@ function Header({ design, onChange }) {
   }))
   // The separator parts the contact details (icons do that themselves) and the inline job title
   const separated = !design.contactIcons || design.jobTitlePlace === 'inline'
-  const separators = { dot: '·', bar: '|', bullet: '•' }
   return (
     <>
       <Choice name="headerAlign" title={t.headerAlign} labels={t.aligns} design={design} onChange={onChange}/>
@@ -68,7 +67,7 @@ function Header({ design, onChange }) {
         <Option title={t.contactSeparator}>
           <Segmented label={t.contactSeparator} value={design.contactSeparator} onChange={(value) => onChange('contactSeparator', value)}
             options={designChoices.contactSeparator.map((value) => ({
-              value, label: <span className="separator-glyph">{separators[value]}</span>, name: t.separatorNames[value],
+              value, label: <span className={`separator-mark ${value}`}/>, name: t.separatorNames[value],
             }))}/>
         </Option>
       )}
@@ -78,6 +77,45 @@ function Header({ design, onChange }) {
           options={designChoices.linkStyle.map((value) => ({ value, label: t.linkStyles[value] }))}/>
       </Option>
       <Choice name="headerFill" title={t.headerFill} labels={t.fills} design={design} onChange={onChange}/>
+    </>
+  )
+}
+
+function Switch({ name, title, design, onChange }) {
+  return (
+    <label className="switch-label design-switch">
+      <span>{title}</span>
+      <input type="checkbox" role="switch" className="toggle" checked={design[name]}
+        onChange={(e) => onChange(name, e.target.checked)}/>
+    </label>
+  )
+}
+
+function Photo({ design, photo, onChange }) {
+  const t = texts.design
+  const shapes = designChoices.photoShape.map((value) => ({
+    value, label: t.photoShapes[value], picture: <PhotoShapePicture shape={value}/>,
+  }))
+  const inSidebar = design.layout === 'sidebar' && design.photoPlace === 'sidebar'
+  return (
+    <>
+      {photo !== 'shown' && <p className="menu-note">{t.photoNotes[photo]}</p>}
+      {design.layout === 'sidebar' && (
+        <Choice name="photoPlace" title={t.photoPlace} labels={t.photoPlaces} design={design} onChange={onChange}/>
+      )}
+      {/* A centred header has the photo above the name, and the sidebar's is centred in it */}
+      {!inSidebar && design.headerAlign !== 'center' && (
+        <Choice name="photoSide" title={t.photoSide} labels={t.sides} design={design} onChange={onChange}/>
+      )}
+      <Option title={t.photoShape}>
+        <OptionTiles label={t.photoShape} options={shapes} value={design.photoShape} className="four"
+          onChange={(value) => onChange('photoShape', value)}/>
+      </Option>
+      <Choice name="photoSize" title={t.photoSize} labels={t.sizes} design={design} onChange={onChange}/>
+      <Option title={t.photoLook}>
+        <Switch name="photoBorder" title={t.photoBorder} design={design} onChange={onChange}/>
+        <Switch name="photoGrey" title={t.photoGrey} design={design} onChange={onChange}/>
+      </Option>
     </>
   )
 }
@@ -121,9 +159,9 @@ function Structure({ design, sections, onChange }) {
 
 /**
  * «Modo diseño»: the customizer beside the full-screen preview. `sections`: the CV's filled
- * sections [{ key, title }], for the sidebar's switches.
+ * sections [{ key, title }], for the sidebar's switches; `photo`: 'shown', 'missing' or 'anonymous' (the CV hides it).
  */
-function DesignPanel({ template, design, sections, onChange, onReset, onClose }) {
+function DesignPanel({ template, design, sections, photo, onChange, onReset, onClose }) {
   const t = texts.design
   const look = lookInfo(template)
   const name = texts.templates[template] ?? template
@@ -157,6 +195,9 @@ function DesignPanel({ template, design, sections, onChange, onReset, onClose })
             </Group>
             <Group title={t.groups.header} icon={PersonIcon}>
               <Header design={design} onChange={onChange}/>
+            </Group>
+            <Group title={t.groups.photo} icon={PhotoIcon}>
+              <Photo design={design} photo={photo} onChange={onChange}/>
             </Group>
           </>
         ) : (

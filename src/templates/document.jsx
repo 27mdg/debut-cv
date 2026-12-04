@@ -6,6 +6,7 @@ import { shownCv } from './format.js'
 import Engine from './engine/Engine.jsx'
 import { engineFamilies } from './engine/values.js'
 import { prepareFonts } from './engine/measure.js'
+import { greyPhoto } from './greyPhoto.js'
 
 // Every file in designs/ is a template whose id is its file name, so adding one
 // does not require importing it here. Looks are drawn by the engine instead.
@@ -22,12 +23,17 @@ if (import.meta.env.DEV) {
 }
 
 /**
- * Loads what the PDF of `cv` needs before drawing it: the engine measures long words with its
- * fonts. Call it, and wait, before cvDocument.
+ * `cv` ready to draw, after loading what its PDF needs: the engine measures long words with its
+ * fonts, and a black-and-white photo is made grey here. Call it, and wait, before cvDocument.
  */
 export async function prepareCv(cv) {
   const look = lookInfo(cv.template)
-  if (look) await prepareFonts(engineFamilies(cv.design, look))
+  if (!look) return cv
+  const [photo] = await Promise.all([
+    cv.design.photoGrey && cv.personal.photo ? greyPhoto(cv.personal.photo) : cv.personal.photo,
+    prepareFonts(engineFamilies(cv.design, look)),
+  ])
+  return photo === cv.personal.photo ? cv : { ...cv, personal: { ...cv.personal, photo } }
 }
 
 // Shared by preview, download and thumbnails, so they always match

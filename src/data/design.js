@@ -83,6 +83,8 @@ export const designChoices = {
   photoBorder: [false, true],
   photoGrey: [false, true],
   photoSide: ['left', 'right'],
+  // Only for the 'sidebar' layout: at the top of the sidebar, or in the header beside the name
+  photoPlace: ['sidebar', 'header'],
 
   titleStyle: ['plain', 'underline', 'shortLine', 'lineAfter', 'leftBar', 'band', 'doubleLine', 'centered'],
   titleCase: ['asTyped', 'upper'],

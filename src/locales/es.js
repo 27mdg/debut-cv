@@ -378,6 +378,7 @@ const es = {
     groups: {
       structure: 'Estructura',
       header: 'Cabecera',
+      photo: 'Foto',
     },
     layout: 'Distribución',
     layouts: {
@@ -409,6 +410,19 @@ const es = {
     linkStyles: { short: 'Cortos', full: 'Completos' },
     linkNote: 'Cortos: «tuweb.es» en vez de «https://www.tuweb.es/». El enlace funciona igual.',
     headerFill: 'Fondo de la cabecera',
+    photoNotes: {
+      missing: 'Tu CV aún no tiene foto. Puedes añadirla en «Datos personales»; estos ajustes se aplicarán cuando la pongas.',
+      anonymous: 'El CV anónimo no muestra la foto. Estos ajustes se aplicarán cuando lo desactives.',
+    },
+    photoPlace: 'Posición',
+    photoPlaces: { sidebar: 'Arriba en la barra', header: 'Junto al nombre' },
+    photoSide: 'Lado de la foto',
+    photoShape: 'Forma',
+    photoShapes: { circle: 'Círculo', rounded: 'Redondeada', square: 'Cuadrada', portrait: 'Retrato' },
+    photoSize: 'Tamaño',
+    photoLook: 'Acabado',
+    photoBorder: 'Borde de color',
+    photoGrey: 'En blanco y negro',
   },
   file: {
     name: 'Nombre del archivo',

@@ -119,6 +119,7 @@ function PreviewPanel({ cv, onTemplateChange, onDesignChange, onDesignReset, onL
     <section className={['preview-panel', shownFull && 'full-screen', designMode && 'design-mode'].filter(Boolean).join(' ')}>
       {designMode && (
         <DesignPanel template={cv.template} design={cv.design} sections={sections}
+          photo={!cv.personal.photo ? 'missing' : cv.anonymous ? 'anonymous' : 'shown'}
           onChange={onDesignChange} onReset={onDesignReset} onClose={closeDesignMode}/>
       )}
       <Suspense fallback={<p className="loading">{texts.preview.loading}</p>}>

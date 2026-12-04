@@ -187,11 +187,14 @@ function Contact({ contact, ctx, width, centred }) {
   )
 }
 
-const photoSizes = [62, 78, 94]
+const photoSizes = [72, 92, 112]
+// At the top of a sidebar the photo is the column's first thing: a share of its width
+const sidebarPhotoShares = [0.6, 0.8, 1]
 
-function Photo({ src, ctx }) {
+/** The photo with its shape, size and border; `inSidebar`: at the top of a sidebar (never wider than it). */
+export function Photo({ src, ctx, inSidebar = false }) {
   const { v, design } = ctx
-  const size = photoSizes[design.photoSize - 1]
+  const size = inSidebar ? ctx.width * sidebarPhotoShares[design.photoSize - 1] : photoSizes[design.photoSize - 1]
   const height = design.photoShape === 'portrait' ? (size * 4) / 3 : size
   const radius = { circle: size / 2, rounded: 12, square: 0, portrait: 4 }[design.photoShape]
   return (
@@ -202,7 +205,7 @@ function Photo({ src, ctx }) {
         height,
         borderRadius: radius,
         objectFit: 'cover',
-        ...(design.photoBorder ? { borderWidth: 1.5, borderColor: v.accent } : {}),
+        ...(design.photoBorder ? { borderWidth: 1.5, borderColor: v.photoBorderColor } : {}),
       }}
     />
   )
@@ -210,17 +213,17 @@ function Photo({ src, ctx }) {
 
 // On the strong fill the header's text turns light (or dark on a light accent), like the sidebar's
 function onFill(v) {
-  return { ...v, ink: v.onAccent, muted: v.onAccentMuted, nameColor: v.onAccent, titleColor: v.onAccent, iconColor: v.onAccent, linkColor: v.onAccent }
+  return { ...v, ink: v.onAccent, muted: v.onAccentMuted, nameColor: v.onAccent, titleColor: v.onAccent, iconColor: v.onAccent, linkColor: v.onAccent, photoBorderColor: v.onAccent }
 }
 
 /**
- * Name, job title, contact and photo. Grows with a long name instead of cutting it.
- * `bleed` ({ top, left, right }, in points): how far a header fill reaches out to the page's
+ * Name, job title, contact and photo (unless `withPhoto` is false: the sidebar has it). Grows
+ * with a long name instead of cutting it. `bleed` ({ top, left, right }, in points): how far a header fill reaches out to the page's
  * edges from the header's own box.
  */
-export function Header({ cv, details, ctx, bleed }) {
+export function Header({ cv, details, ctx, bleed, withPhoto = true }) {
   const fill = ctx.design.headerFill
-  if (fill === 'none') return <HeaderContent cv={cv} details={details} ctx={ctx}/>
+  if (fill === 'none') return <HeaderContent cv={cv} details={details} ctx={ctx} withPhoto={withPhoto}/>
   const inner = fill === 'strong' ? { ...ctx, v: onFill(ctx.v) } : ctx
   return (
     <View
@@ -235,14 +238,14 @@ export function Header({ cv, details, ctx, bleed }) {
         backgroundColor: fill === 'strong' ? ctx.v.accent : ctx.v.accentLight,
       }}
     >
-      <HeaderContent cv={cv} details={details} ctx={inner}/>
+      <HeaderContent cv={cv} details={details} ctx={inner} withPhoto={withPhoto}/>
     </View>
   )
 }
 
-function HeaderContent({ cv, details, ctx }) {
+function HeaderContent({ cv, details, ctx, withPhoto }) {
   const { v, design, width } = ctx
-  const photo = cv.personal.photo
+  const photo = withPhoto && cv.personal.photo
   const photoRoom = photo ? photoSizes[design.photoSize - 1] + 18 : 0
   const centred = design.headerAlign === 'center'
   const textRoom = centred ? width : width - photoRoom

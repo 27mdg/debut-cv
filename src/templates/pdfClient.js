@@ -14,8 +14,7 @@ const waiting = new Map()
 // texts here would switch the whole site (rare; every current browser runs the worker)
 async function buildOnPage(cv) {
   const [{ pdf }, { cvDocument, prepareCv }] = await Promise.all([import('@react-pdf/renderer'), import('./document.jsx')])
-  await prepareCv(cv)
-  return new Uint8Array(await (await pdf(cvDocument(cv)).toBlob()).arrayBuffer())
+  return new Uint8Array(await (await pdf(cvDocument(await prepareCv(cv))).toBlob()).arrayBuffer())
 }
 
 function startWorker() {

@@ -3,7 +3,7 @@ import texts from '../../../locales/index.js'
 import { filledSections, personalDetails, sectionTitle } from '../../format.js'
 import { Signature } from '../../parts/closing.jsx'
 import { CvPage } from '../page.jsx'
-import { Header, Section } from '../parts.jsx'
+import { Header, Photo, Section } from '../parts.jsx'
 import { detailsBlocks, sectionBlocks } from '../blocks.jsx'
 import { pageStyle } from '../values.js'
 
@@ -14,7 +14,7 @@ const columnGap = 22
 // The colours inside the sidebar: on a strong fill the text turns light (or dark on a light accent)
 function sidebarValues(v, fill) {
   if (fill !== 'strong') return v
-  return { ...v, ink: v.onAccent, muted: v.onAccentMuted, nameColor: v.onAccent, titleColor: v.onAccent, lineColor: v.onAccentMuted, linkColor: v.onAccent }
+  return { ...v, ink: v.onAccent, muted: v.onAccentMuted, nameColor: v.onAccent, titleColor: v.onAccent, lineColor: v.onAccentMuted, linkColor: v.onAccent, photoBorderColor: v.onAccent }
 }
 
 // «Barra lateral»: a main column, with the header at its top, and a narrower sidebar holding the
@@ -26,9 +26,10 @@ export default function SidebarColumns({ cv, v }) {
   const left = design.sidebarSide === 'left'
   const fill = design.sidebarFill
   const band = v.pageWidth * widths[design.sidebarWidth - 1]
-  // Without a band, the sidebar's text lines up with the page margin like the rest
+  // Without a band, the sidebar's text lines up with the page margin like the rest; on a band
+  // it has the same room on both sides, so the photo and the text sit in the band's middle
   const outer = fill === 'none' ? v.marginX : 0.6 * v.marginX
-  const inner = fill === 'none' ? 0 : 16
+  const inner = fill === 'none' ? 0 : outer
   const sideV = sidebarValues(v, fill)
   const main = { cv, v, design, width: v.pageWidth - band - columnGap - v.marginX }
   const side = { cv, v: sideV, design, width: band - outer - inner }
@@ -39,6 +40,9 @@ export default function SidebarColumns({ cv, v }) {
   const columnTop = 14 * v.sections
   const page = { ...pageStyle(v), paddingHorizontal: 0 }
   const bandColor = fill === 'strong' ? v.accent : v.accentLight
+  // At the top of the sidebar, where most CVs with a sidebar have it; the name still comes first
+  // in the PDF, as the main column does
+  const sidebarPhoto = design.photoPlace === 'sidebar' && cv.personal.photo
 
   return (
     <CvPage cv={cv} v={v} style={page} clear={fill === 'none' ? {} : { [left ? 'left' : 'right']: band + columnGap }}>
@@ -48,7 +52,7 @@ export default function SidebarColumns({ cv, v }) {
       <View style={{ flexDirection: left ? 'row-reverse' : 'row' }}>
         <View style={{ width: main.width, [left ? 'marginLeft' : 'marginRight']: columnGap, [left ? 'marginRight' : 'marginLeft']: v.marginX }}>
           <View style={{ paddingBottom: columnTop }}>
-            <Header cv={cv} details={details} ctx={main}
+            <Header cv={cv} details={details} ctx={main} withPhoto={!sidebarPhoto}
               bleed={{ top: v.marginY, left: left ? columnGap : v.marginX, right: left ? v.marginX : columnGap }}/>
           </View>
           {sections.filter(({ key }) => !inSidebar(key)).map((section, i) => (
@@ -57,13 +61,18 @@ export default function SidebarColumns({ cv, v }) {
           <Signature cv={cv}/>
         </View>
         <View style={{ width: band, paddingLeft: left ? outer : inner, paddingRight: left ? inner : outer, color: sideV.ink }}>
+          {sidebarPhoto && (
+            <View style={{ alignItems: 'center' }}>
+              <Photo src={cv.personal.photo} ctx={side} inSidebar/>
+            </View>
+          )}
           {details.otherDetails.length > 0 && (
-            <Section first title={texts.personal.title} blocks={detailsBlocks(details.otherDetails, side, 1)} ctx={side}/>
+            <Section first={!sidebarPhoto} title={texts.personal.title} blocks={detailsBlocks(details.otherDetails, side, 1)} ctx={side}/>
           )}
           {sections.filter(({ key }) => inSidebar(key)).map((section, i) => (
             <Section
               key={section.key}
-              first={i === 0 && details.otherDetails.length === 0}
+              first={i === 0 && details.otherDetails.length === 0 && !sidebarPhoto}
               title={sectionTitle(cv, section.key)}
               blocks={sectionBlocks(section, side)}
               ctx={side}

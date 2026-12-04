@@ -6,7 +6,7 @@ const keySteps = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
  * A choice drawn as small pictures, one tile per option, as a radio group: the arrow keys move
  * the choice, Tab enters and leaves the group. `options`: [{ value, label, picture }].
  */
-function OptionTiles({ label, options, value, onChange }) {
+function OptionTiles({ label, options, value, onChange, className = '' }) {
   const buttons = useRef([])
 
   function handleKeyDown(e, index) {
@@ -19,7 +19,7 @@ function OptionTiles({ label, options, value, onChange }) {
   }
 
   return (
-    <div className="option-tiles" role="radiogroup" aria-label={label}>
+    <div className={`option-tiles ${className}`.trim()} role="radiogroup" aria-label={label}>
       {options.map((option, index) => {
         const chosen = option.value === value
         return (

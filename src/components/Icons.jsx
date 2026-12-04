@@ -121,6 +121,10 @@ export function PersonIcon() {
   return <Icon><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></Icon>
 }
 
+export function PhotoIcon() {
+  return <Icon><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M7 18c.8-2.2 2.7-3.5 5-3.5s4.2 1.3 5 3.5"/></Icon>
+}
+
 export function CheckIcon() {
   return <Icon><path d="M5 12l5 5L19 7"/></Icon>
 }

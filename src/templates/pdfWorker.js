@@ -9,8 +9,7 @@ self.onmessage = async ({ data: { id, cv, language } }) => {
   try {
     // A worker has no page to tell its language: the page sends its own
     switchLanguage(language)
-    await prepareCv(cv)
-    const buffer = await (await pdf(cvDocument(cv)).toBlob()).arrayBuffer()
+    const buffer = await (await pdf(cvDocument(await prepareCv(cv))).toBlob()).arrayBuffer()
     // Transferred, not copied
     self.postMessage({ id, buffer }, [buffer])
   } catch (e) {

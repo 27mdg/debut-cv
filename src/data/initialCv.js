@@ -40,6 +40,7 @@ const initialCv = {
     photoBorder: false,
     photoGrey: false,
     photoSide: 'left',
+    photoPlace: 'sidebar',
     titleStyle: 'underline',
     titleCase: 'upper',
     titleSize: 2,
