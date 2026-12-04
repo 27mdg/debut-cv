@@ -24,6 +24,9 @@ function HintLayer() {
     let timer = 0
     let hiddenAt = 0
     let pointer = { x: 0, y: 0 }
+    // Pressed (or dragged, like the splitter's knob): its hint was read, so it does not come
+    // back until the pointer goes somewhere else
+    let pressed = null
 
     function place() {
       const { offsetWidth: width, offsetHeight: height } = box
@@ -56,7 +59,8 @@ function HintLayer() {
     function handleOver(e) {
       if (e.pointerType === 'touch') return
       const next = e.target.closest?.('[data-hint]') ?? null
-      if (next === target) return
+      if (next !== pressed) pressed = null
+      if (next === target || next === pressed) return
       hide()
       if (!next) return
       target = next
@@ -69,6 +73,11 @@ function HintLayer() {
       if (box.classList.contains('is-shown')) place()
     }
 
+    function handlePress(e) {
+      pressed = e.target.closest?.('[data-hint]') ?? null
+      hide()
+    }
+
     function handleOut(e) {
       // Leaving the window
       if (!e.relatedTarget) hide()
@@ -77,7 +86,7 @@ function HintLayer() {
     document.addEventListener('pointerover', handleOver)
     document.addEventListener('pointermove', handleMove, { passive: true })
     document.addEventListener('pointerout', handleOut)
-    document.addEventListener('pointerdown', hide, true)
+    document.addEventListener('pointerdown', handlePress, true)
     document.addEventListener('keydown', hide, true)
     document.addEventListener('scroll', hide, true)
     window.addEventListener('blur', hide)
@@ -86,7 +95,7 @@ function HintLayer() {
       document.removeEventListener('pointerover', handleOver)
       document.removeEventListener('pointermove', handleMove)
       document.removeEventListener('pointerout', handleOut)
-      document.removeEventListener('pointerdown', hide, true)
+      document.removeEventListener('pointerdown', handlePress, true)
       document.removeEventListener('keydown', hide, true)
       document.removeEventListener('scroll', hide, true)
       window.removeEventListener('blur', hide)
