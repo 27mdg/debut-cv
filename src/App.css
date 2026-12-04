@@ -402,8 +402,16 @@ button:hover .trash-lid { rotate: -16deg; }
 .design-option { margin-bottom: 14px; }
 .design-option .menu-subtitle { margin: 2px 2px 8px; }
 .design-option .menu-note { margin: 0 2px 10px; }
+/* A note under the control it explains */
+.design-option .menu-note.design-after { margin: 8px 2px 0; }
 .design-option .segmented { display: flex; }
 .design-option .segmented button { flex: 1; }
+/* The bullets, drawn for the same reason; «none» is a word */
+.bullet-mark { display: block; margin-inline: auto; background: currentColor; }
+.bullet-mark.dot { width: 5px; height: 5px; border-radius: 50%; }
+.bullet-mark.dash { width: 9px; height: 1.8px; border-radius: 1px; }
+.bullet-mark.square { width: 5px; height: 5px; }
+.bullet-mark.arrow { width: 6px; height: 6px; background: none; border-top: 1.8px solid; border-right: 1.8px solid; rotate: 45deg; translate: -1px 0; }
 /* Drawn rather than typed: the font's · and • sit above the middle of the button */
 .separator-mark { display: block; margin-inline: auto; background: currentColor; }
 .separator-mark.dot { width: 3.5px; height: 3.5px; border-radius: 50%; }

@@ -2,11 +2,12 @@ import { memo } from 'react'
 import texts from '../../locales/index.js'
 import { designChoices } from '../../data/design.js'
 import { isCustomized, lookInfo } from '../../templates/looks.js'
-import { ArrowIcon, LayoutIcon, PersonIcon, PhotoIcon, TitleIcon } from '../Icons.jsx'
+import { ArrowIcon, EntriesIcon, LayoutIcon, PersonIcon, PhotoIcon, TitleIcon } from '../Icons.jsx'
 import { Thumbnail } from '../TemplatePicker.jsx'
 import Segmented from '../Segmented.jsx'
+import { DateFormats } from '../DateMenu.jsx'
 import OptionTiles from './OptionTiles.jsx'
-import { ContactPicture, LayoutPicture, PhotoShapePicture, TitlePicture } from './pictures.jsx'
+import { ContactPicture, DatePicture, LayoutPicture, PhotoShapePicture, TitlePicture } from './pictures.jsx'
 
 function Group({ title, icon: Icon, open, children }) {
   return (
@@ -141,6 +142,37 @@ function Titles({ design, onChange }) {
   )
 }
 
+function Entries({ design, onChange }) {
+  const t = texts.design
+  const places = designChoices.datePlace.map((value) => ({
+    value, label: t.datePlaces[value], picture: <DatePicture place={value}/>,
+  }))
+  const bullets = designChoices.bullet.map((value) => ({
+    value,
+    label: value === 'none' ? t.bulletNames.none : <span className={`bullet-mark ${value}`}/>,
+    name: t.bulletNames[value],
+  }))
+  return (
+    <>
+      <Option title={t.datePlace}>
+        <OptionTiles label={t.datePlace} options={places} value={design.datePlace} onChange={(value) => onChange('datePlace', value)}/>
+        {design.datePlace === 'margin' && design.layout !== 'single' && <p className="menu-note design-after">{t.dateColumnNotes[design.layout]}</p>}
+      </Option>
+      <Option title={texts.tools.dateFormat}>
+        <DateFormats design={design} onChange={onChange}/>
+      </Option>
+      <Choice name="entryOrder" title={t.entryOrder} labels={t.entryOrders} design={design} onChange={onChange}/>
+      <Option title={t.bullet}>
+        <Segmented label={t.bullet} value={design.bullet} onChange={(value) => onChange('bullet', value)} options={bullets}/>
+      </Option>
+      <Option title={t.titleExtras}>
+        <Switch name="entryDivider" title={t.entryDivider} design={design} onChange={onChange}/>
+        <Switch name="timeline" title={t.timeline} design={design} onChange={onChange}/>
+      </Option>
+    </>
+  )
+}
+
 function Structure({ design, sections, onChange }) {
   const t = texts.design
   const layouts = designChoices.layout.map((value) => ({
@@ -222,6 +254,9 @@ function DesignPanel({ template, design, sections, photo, onChange, onReset, onC
             </Group>
             <Group title={t.groups.titles} icon={TitleIcon}>
               <Titles design={design} onChange={onChange}/>
+            </Group>
+            <Group title={t.groups.entries} icon={EntriesIcon}>
+              <Entries design={design} onChange={onChange}/>
             </Group>
           </>
         ) : (

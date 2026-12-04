@@ -121,6 +121,10 @@ export function PersonIcon() {
   return <Icon><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></Icon>
 }
 
+export function EntriesIcon() {
+  return <Icon><path d="M9 6h11M9 10h7M9 16h11M9 20h7"/><circle cx="4.5" cy="6" r="1.5"/><circle cx="4.5" cy="16" r="1.5"/></Icon>
+}
+
 export function TitleIcon() {
   return <Icon><path d="M5 7V5h14v2M12 5v14M9 19h6"/></Icon>
 }

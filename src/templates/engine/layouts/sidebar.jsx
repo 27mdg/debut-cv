@@ -5,7 +5,7 @@ import { Signature } from '../../parts/closing.jsx'
 import { CvPage } from '../page.jsx'
 import { Header, Photo, Section } from '../parts.jsx'
 import { detailsBlocks, sectionBlocks } from '../blocks.jsx'
-import { pageStyle } from '../values.js'
+import { columnSpace, pageStyle } from '../values.js'
 import { darken, lighten } from '../../../data/design.js'
 
 // Share of the page each sidebar width takes, band included
@@ -47,8 +47,11 @@ export default function SidebarColumns({ cv, v }) {
   const outer = fill === 'none' ? v.marginX : 0.6 * v.marginX
   const inner = fill === 'none' ? 0 : outer
   const sideV = sidebarValues(v, fill)
-  const main = { cv, v, design, width: v.pageWidth - band - columnGap - v.marginX }
-  const side = { cv, v: sideV, design, width: band - outer - inner }
+  const mainWidth = v.pageWidth - band - columnGap - v.marginX
+  const sideWidth = band - outer - inner
+  const header = { cv, v, design, width: mainWidth }
+  const main = { ...header, ...columnSpace(v, design, mainWidth) }
+  const side = { cv, v: sideV, design, ...columnSpace(sideV, design, sideWidth) }
 
   const details = personalDetails(cv.personal)
   const sections = filledSections(cv)
@@ -66,9 +69,9 @@ export default function SidebarColumns({ cv, v }) {
         <View fixed style={{ position: 'absolute', top: 0, bottom: 0, width: band, backgroundColor: bandColor, [left ? 'left' : 'right']: 0 }}/>
       )}
       <View style={{ flexDirection: left ? 'row-reverse' : 'row' }}>
-        <View style={{ width: main.width, [left ? 'marginLeft' : 'marginRight']: columnGap, [left ? 'marginRight' : 'marginLeft']: v.marginX }}>
+        <View style={{ width: mainWidth, [left ? 'marginLeft' : 'marginRight']: columnGap, [left ? 'marginRight' : 'marginLeft']: v.marginX }}>
           <View style={{ paddingBottom: columnTop }}>
-            <Header cv={cv} details={details} ctx={main} withPhoto={!sidebarPhoto}
+            <Header cv={cv} details={details} ctx={header} withPhoto={!sidebarPhoto}
               bleed={{ top: v.marginY, left: left ? columnGap : v.marginX, right: left ? v.marginX : columnGap }}/>
           </View>
           {sections.filter(({ key }) => !inSidebar(key)).map((section, i) => (
@@ -79,7 +82,7 @@ export default function SidebarColumns({ cv, v }) {
         <View style={{ width: band, paddingLeft: left ? outer : inner, paddingRight: left ? inner : outer, color: sideV.ink }}>
           {sidebarPhoto && (
             <View style={{ alignItems: 'center' }}>
-              <Photo src={cv.personal.photo} ctx={side} inSidebar/>
+              <Photo src={cv.personal.photo} ctx={{ ...side, width: sideWidth }} inSidebar/>
             </View>
           )}
           {details.otherDetails.length > 0 && (

@@ -62,6 +62,22 @@ export function TitlePicture({ style }) {
   )
 }
 
+// An entry with its date (the darker piece) on the right, under the title or in a column
+export function DatePicture({ place }) {
+  const column = place === 'margin'
+  const x = column ? 15 : 5
+  return (
+    <svg viewBox="0 0 40 32" width="40" height="32" aria-hidden="true">
+      <rect className="pic-sheet" x="0.5" y="0.5" width="39" height="31" rx="2"/>
+      <Title x={x} y={8} width={column ? 13 : 14}/>
+      {place === 'right' && <line className="pic-strong" x1="27" x2="35" y1="8" y2="8"/>}
+      {place === 'below' && <line className="pic-strong" x1="5" x2="14" y1="13" y2="13"/>}
+      {column && <><line className="pic-strong" x1="4" x2="11" y1="8" y2="8"/><line className="pic-strong" x1="4" x2="9" y1="12" y2="12"/></>}
+      <Lines x1={x} x2={35} y={place === 'below' ? 19 : 14} count={place === 'below' ? 3 : 4}/>
+    </svg>
+  )
+}
+
 // The photo's shape on its own, with a person inside
 export function PhotoShapePicture({ shape }) {
   const frame = {

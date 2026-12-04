@@ -4,7 +4,7 @@ import Text from '../parts/Text.jsx'
 import { fullUrl, hasText } from '../format.js'
 import { PdfIcon, SectionIcon } from '../parts/icons.jsx'
 import { fitWords, fittingSize, textWidth } from './measure.js'
-import { marginGap, textFont } from './values.js'
+import { textFont, timelineRoom } from './values.js'
 
 // The components every layout is built from. `ctx` = { cv, v (engineValues), design, width },
 // where `width` is the column's text width in points (long words are split to fit it).
@@ -126,32 +126,59 @@ function SectionTitle({ title, icon, ctx, width, margin }) {
   return centred ? <View style={{ alignItems: 'center' }}>{label}</View> : label
 }
 
+// The look of a block in a column with a timeline: entries hang from a line on their left,
+// which runs through the gaps between them (so the gap is padding, not margin)
+function blockStyle(block, ctx, gap) {
+  const { v, design, inset = 0 } = ctx
+  if (!design.timeline || !block.entry) return { marginLeft: inset, marginTop: gap }
+  return {
+    marginLeft: inset - timelineRoom,
+    paddingLeft: timelineRoom - 1,
+    paddingTop: gap,
+    borderLeftWidth: 1,
+    borderLeftColor: v.lineColor,
+  }
+}
+
+// A thin line above an entry (not the first), halfway through the gap
+function Divider({ v, gap }) {
+  return <View style={{ height: 0.6, marginTop: gap / 2, marginBottom: gap / 2, backgroundColor: v.lineColor, opacity: 0.35 }}/>
+}
+
 /**
  * A section: its title stays on the same page as the first block's head (never alone at the
  * bottom of a page); every block's head is kept together and the rest flows across pages.
  * With `margin` (the title column's width, in points) the title goes in a column on the left
- * and the content beside it; `ctx.width` is then the content's width. `icon`: the section's key,
- * for its icon beside the title.
+ * and the content beside it. `ctx.inset` (columnSpace in values.js) is where the content starts,
+ * from the section's left edge, and `ctx.width` its width. `icon`: the section's key, for its
+ * icon beside the title.
  */
 export function Section({ title, icon, blocks, ctx, first = false, margin = 0 }) {
   if (blocks.length === 0) return null
   const [one, ...others] = blocks
+  const inset = ctx.inset ?? 0
+  const divided = (block) => ctx.design.entryDivider && block.entry
   // Every piece of content is indented on its own, rather than the whole column being one box
   // beside the title, so that the content can still flow across pages
-  const indent = margin ? { marginLeft: margin + marginGap } : {}
+  const rest = (block) => block.rest.length > 0 && <View style={blockStyle(block, ctx, 0)}>{block.rest}</View>
+  const firstHead = <View style={blockStyle(one, ctx, margin ? 0 : 5)}>{one.head}</View>
   return (
     <View style={{ marginTop: first ? 0 : 15 * ctx.v.sections }}>
       <View wrap={false} style={margin ? { flexDirection: 'row' } : {}}>
         <View style={margin ? { width: margin } : {}}>
-          <SectionTitle title={title} icon={icon} ctx={ctx} width={margin || ctx.width} margin={margin > 0}/>
+          <SectionTitle title={title} icon={icon} ctx={ctx} width={margin || ctx.width + inset} margin={margin > 0}/>
         </View>
-        <View style={margin ? { flex: 1, marginLeft: marginGap } : { marginTop: 5 }}>{one.head}</View>
+        {/* Beside the title, the content's own inset counts from the title column's end */}
+        {margin ? <View style={{ flex: 1, marginLeft: -margin }}>{firstHead}</View> : firstHead}
       </View>
-      <View style={indent}>{one.rest}</View>
+      {rest(one)}
       {others.map((block) => (
         <Fragment key={block.key}>
-          <View wrap={false} style={[indent, { marginTop: block.gap }]}>{block.head}</View>
-          <View style={indent}>{block.rest}</View>
+          <View wrap={false} style={blockStyle(block, ctx, divided(block) ? 0 : block.gap)}>
+            {divided(block) && <Divider v={ctx.v} gap={block.gap}/>}
+            {block.head}
+          </View>
+          {rest(block)}
         </Fragment>
       ))}
     </View>

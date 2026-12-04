@@ -62,6 +62,26 @@ export function pageStyle(v) {
 /** Space between a margin column and the content beside it, in points. */
 export const marginGap = 18
 
+/** Room the timeline takes left of the content: its line, then a gap. */
+export const timelineRoom = 14
+
+// Below this width (points) a column has no room for the dates beside its entries
+const dateColumnMinWidth = 300
+
+/**
+ * What a column of sections needs on its left, `width` being the column's full width:
+ * `dateWidth` (0 = dates stay in the entry), `inset` (where the content starts) and the
+ * content's `width`. `margin`: a title column already there («Columna de títulos»), which then
+ * holds the dates instead when they go in a column.
+ */
+export function columnSpace(v, design, width, margin = 0) {
+  const dates = design.datePlace === 'margin' && width >= dateColumnMinWidth
+  const dateWidth = dates ? margin || 78 * v.scale : 0
+  const lead = margin || dateWidth ? (margin || dateWidth) + marginGap : 0
+  const inset = lead + (design.timeline ? timelineRoom : 0)
+  return { dateWidth, inset, width: width - inset }
+}
+
 /** The body text's font, as measure.js takes it. */
 export function textFont(v, bold = false) {
   return { family: v.font[0], size: v.textSize, bold }

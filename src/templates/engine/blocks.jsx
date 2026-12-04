@@ -3,7 +3,7 @@ import Text from '../parts/Text.jsx'
 import texts from '../../locales/index.js'
 import { hasText, itemParts, join, languageLevel, parseRichText } from '../format.js'
 import { fitWords, textWidth } from './measure.js'
-import { textFont } from './values.js'
+import { textFont, timelineRoom } from './values.js'
 import { Bullet, Segments } from './parts.jsx'
 
 // Each section's content as blocks { key, gap, head: [], rest: [] }: the head stays together on
@@ -46,27 +46,66 @@ function splitLines(text, lines) {
   return firstLength > longParagraph ? { head: [], rest: lines } : { head: [first], rest }
 }
 
+// The dot of the timeline, centred on its line (blockStyle in parts.jsx) beside the first line
+// `shift`: how far the row reaches left of the content (the date column)
+function timelineDot(v, shift) {
+  const size = 6.5
+  return (
+    <View
+      style={{
+        position: 'absolute',
+        left: shift - timelineRoom + 0.5 - size / 2,
+        top: (v.lineHeight * v.textSize) / 2 - size / 2,
+        width: size,
+        height: size,
+        borderRadius: size / 2,
+        backgroundColor: v.lineColor,
+      }}
+    />
+  )
+}
+
 function entryBlock(key, item, ctx) {
-  const { v, design, width } = ctx
+  const { v, design, width, dateWidth = 0, inset = 0 } = ctx
   const parts = itemParts(key, item)
   // "Company first" swaps the two only when both exist
   const swap = design.entryOrder === 'organisation' && hasText(parts.subtitle)
   const title = swap ? parts.subtitle : parts.title
   const subtitle = swap ? parts.title : parts.subtitle
+  // The date column exists only where it fits (columnSpace); elsewhere 'margin' means below
+  const inColumn = dateWidth > 0 && hasText(parts.date)
   const dateRight = design.datePlace === 'right' && hasText(parts.date)
-  const meta = join([subtitle, dateRight ? '' : parts.date, parts.place])
+  const meta = join([subtitle, dateRight || dateWidth ? '' : parts.date, parts.place])
   const dateRoom = dateRight ? (textWidth(parts.date, { family: v.font[0], size: v.smallSize }) ?? 70) + 12 : 0
+  const small = { fontSize: v.smallSize, color: v.muted, lineHeight: (v.lineHeight * v.textSize) / v.smallSize }
 
+  const titleText = hasText(title) && <Text key="title" style={{ fontWeight: 'bold' }}>{fitWords(title, width - dateRoom, textFont(v, true))}</Text>
+  const metaText = hasText(meta) && <Text key="meta" style={{ color: v.muted }}>{fitWords(meta, width, textFont(v))}</Text>
   const head = []
-  if (hasText(title) || dateRight) {
+  if (inColumn) {
+    // The row reaches out to the section's left edge: the date in its column, the title and
+    // the line under it beside it (a date on two lines then sits beside both)
     head.push(
-      <View key="title" style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={{ flex: 1, fontWeight: 'bold' }}>{fitWords(title, width - dateRoom, textFont(v, true))}</Text>
-        {dateRight && <Text style={{ marginLeft: 12, fontSize: v.smallSize, color: v.muted, lineHeight: (v.lineHeight * v.textSize) / v.smallSize }}>{parts.date}</Text>}
+      <View key="top" style={{ flexDirection: 'row', marginLeft: -inset }}>
+        {design.timeline && timelineDot(v, inset)}
+        <Text style={{ ...small, width: dateWidth, marginRight: inset - dateWidth }}>
+          {fitWords(parts.date, dateWidth, { family: v.font[0], size: v.smallSize })}
+        </Text>
+        <View style={{ flex: 1 }}>{titleText}{metaText}</View>
       </View>,
     )
+  } else {
+    if (titleText || dateRight) {
+      head.push(
+        <View key="title" style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          {design.timeline && timelineDot(v, 0)}
+          <View style={{ flex: 1 }}>{titleText}</View>
+          {dateRight && <Text style={{ ...small, marginLeft: 12 }}>{parts.date}</Text>}
+        </View>,
+      )
+    }
+    if (metaText) head.push(metaText)
   }
-  if (hasText(meta)) head.push(<Text key="meta" style={{ color: v.muted }}>{fitWords(meta, width, textFont(v))}</Text>)
   let rest = []
   if (hasText(item.description)) {
     const split = splitLines(item.description, richLines(item.description, ctx, 1.5 * v.paragraphs))
@@ -74,7 +113,7 @@ function entryBlock(key, item, ctx) {
     head.push(...split.head.map((line, i) => <View key={`d${i}`} style={top}>{line}</View>))
     rest = split.rest.map((line, i) => <View key={`r${i}`} style={split.head.length ? { marginTop: 1.5 * v.paragraphs } : top}>{line}</View>)
   }
-  return { key: item.id, gap: 8 * v.paragraphs, head, rest }
+  return { key: item.id, gap: 8 * v.paragraphs, head, rest, entry: true }
 }
 
 const commaField = { hobbies: 'interest', qualities: 'quality' }

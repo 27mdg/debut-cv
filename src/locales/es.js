@@ -380,6 +380,7 @@ const es = {
       header: 'Cabecera',
       photo: 'Foto',
       titles: 'Títulos',
+      entries: 'Entradas',
     },
     layout: 'Distribución',
     layouts: {
@@ -441,6 +442,18 @@ const es = {
     titleSize: 'Tamaño',
     titleExtras: 'Detalles',
     titleIcons: 'Icono junto a cada título',
+    datePlace: 'Fechas',
+    datePlaces: { right: 'A la derecha', below: 'Debajo del título', margin: 'En columna' },
+    dateColumnNotes: {
+      margin: 'Las fechas ocupan la columna de la izquierda y los títulos de sección pasan arriba.',
+      sidebar: 'En la barra lateral no hay sitio para la columna: allí la fecha va debajo del título.',
+    },
+    entryOrder: 'Orden',
+    entryOrders: { title: 'Puesto primero', organisation: 'Empresa primero' },
+    bullet: 'Viñetas',
+    bulletNames: { dot: 'Punto', dash: 'Guion', square: 'Cuadrado', arrow: 'Flecha', none: 'Sin' },
+    entryDivider: 'Línea entre entradas',
+    timeline: 'Línea de tiempo',
   },
   file: {
     name: 'Nombre del archivo',
