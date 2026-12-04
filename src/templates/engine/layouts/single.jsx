@@ -18,10 +18,10 @@ export default function SingleColumn({ cv, v }) {
       <Header cv={cv} details={details} ctx={ctx} bleed={{ top: v.marginY, left: v.marginX, right: v.marginX }}/>
       <View style={{ marginTop: 6 * v.sections }}>
         {details.otherDetails.length > 0 && (
-          <Section title={texts.personal.title} blocks={detailsBlocks(details.otherDetails, ctx)} ctx={ctx}/>
+          <Section title={texts.personal.title} icon="personal" blocks={detailsBlocks(details.otherDetails, ctx)} ctx={ctx}/>
         )}
         {sections.map((section) => (
-          <Section key={section.key} title={sectionTitle(cv, section.key)} blocks={sectionBlocks(section, ctx)} ctx={ctx}/>
+          <Section key={section.key} icon={section.key} title={sectionTitle(cv, section.key)} blocks={sectionBlocks(section, ctx)} ctx={ctx}/>
         ))}
       </View>
       <Signature cv={cv}/>

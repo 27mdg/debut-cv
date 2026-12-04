@@ -36,6 +36,7 @@ export function engineValues(design, look) {
     linkColor: design.accentLinks ? v.accentText : 'inherit',
     iconColor: design.accentIcons ? v.accentText : ink,
     photoBorderColor: v.accent,
+    titleBand: v.accentLight,
   }
 }
 

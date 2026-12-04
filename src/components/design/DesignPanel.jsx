@@ -2,11 +2,11 @@ import { memo } from 'react'
 import texts from '../../locales/index.js'
 import { designChoices } from '../../data/design.js'
 import { isCustomized, lookInfo } from '../../templates/looks.js'
-import { ArrowIcon, LayoutIcon, PersonIcon, PhotoIcon } from '../Icons.jsx'
+import { ArrowIcon, LayoutIcon, PersonIcon, PhotoIcon, TitleIcon } from '../Icons.jsx'
 import { Thumbnail } from '../TemplatePicker.jsx'
 import Segmented from '../Segmented.jsx'
 import OptionTiles from './OptionTiles.jsx'
-import { ContactPicture, LayoutPicture, PhotoShapePicture } from './pictures.jsx'
+import { ContactPicture, LayoutPicture, PhotoShapePicture, TitlePicture } from './pictures.jsx'
 
 function Group({ title, icon: Icon, open, children }) {
   return (
@@ -120,6 +120,27 @@ function Photo({ design, photo, onChange }) {
   )
 }
 
+function Titles({ design, onChange }) {
+  const t = texts.design
+  const styles = designChoices.titleStyle.map((value) => ({
+    value, label: t.titleStyles[value], picture: <TitlePicture style={value}/>,
+  }))
+  return (
+    <>
+      <Option title={t.titleStyle}>
+        {design.layout === 'margin' && <p className="menu-note">{t.titleMarginNote}</p>}
+        <OptionTiles label={t.titleStyle} options={styles} value={design.titleStyle} className="four"
+          onChange={(value) => onChange('titleStyle', value)}/>
+      </Option>
+      <Choice name="titleCase" title={t.titleCase} labels={t.titleCases} design={design} onChange={onChange}/>
+      <Choice name="titleSize" title={t.titleSize} labels={t.sizes} design={design} onChange={onChange}/>
+      <Option title={t.titleExtras}>
+        <Switch name="titleIcons" title={t.titleIcons} design={design} onChange={onChange}/>
+      </Option>
+    </>
+  )
+}
+
 function Structure({ design, sections, onChange }) {
   const t = texts.design
   const layouts = designChoices.layout.map((value) => ({
@@ -198,6 +219,9 @@ function DesignPanel({ template, design, sections, photo, onChange, onReset, onC
             </Group>
             <Group title={t.groups.photo} icon={PhotoIcon}>
               <Photo design={design} photo={photo} onChange={onChange}/>
+            </Group>
+            <Group title={t.groups.titles} icon={TitleIcon}>
+              <Titles design={design} onChange={onChange}/>
             </Group>
           </>
         ) : (

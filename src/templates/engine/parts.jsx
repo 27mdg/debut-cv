@@ -2,7 +2,7 @@ import { Fragment } from 'react'
 import { View, Image, Link } from '@react-pdf/renderer'
 import Text from '../parts/Text.jsx'
 import { fullUrl, hasText } from '../format.js'
-import { PdfIcon } from '../parts/icons.jsx'
+import { PdfIcon, SectionIcon } from '../parts/icons.jsx'
 import { fitWords, fittingSize, textWidth } from './measure.js'
 import { marginGap, textFont } from './values.js'
 
@@ -41,44 +41,99 @@ export function Segments({ segments, width, v }) {
 
 // Uppercase titles take this much extra room per letter
 const titleSpacing = 0.5
+// Where a line beside the title has no room (the narrow title column of «Columna de títulos»,
+// or a long word in a narrow sidebar), these styles become the ones they point to
+const narrowStyles = { lineAfter: 'underline', centered: 'plain' }
+// Width each style's drawing takes from the title's text, in points
+const styleRoom = { leftBar: 10, band: 14, lineAfter: 30, centered: 60 }
+// Below this column width (points) a centred title has no room for a line on each side
+const centredMinWidth = 220
 
 // `width`: the room for the title; in a narrow margin column it shrinks a little so that its
-// longest word fits whole ("EXTRACURRICULARES") instead of being split
-function SectionTitle({ title, ctx, width }) {
+// longest word fits whole ("EXTRACURRICULARES") instead of being split. `icon`: the section's key.
+function SectionTitle({ title, icon, ctx, width, margin }) {
   const { v, design } = ctx
   const upper = design.titleCase === 'upper'
   const shown = upper ? title.toUpperCase() : title
   const longest = shown.split(/\s+/).reduce((a, b) => (b.length > a.length ? b : a), '')
-  const room = width - (upper ? titleSpacing * longest.length : 0)
   const font = { family: v.headingFont[0], size: [10, 11, 12.5][design.titleSize - 1] * v.scale, bold: true }
+  const iconSize = font.size * 1.1
+  const iconRoom = design.titleIcons ? iconSize + 6 : 0
+  const roomFor = (style) => width - (styleRoom[style] ?? 0) - iconRoom - (upper ? titleSpacing * longest.length : 0)
+  // A word that would have to shrink below the smallest size, or be split, drops the side lines
+  const fits = (style) => textWidth(longest, { ...font, size: font.size * 0.8 }) <= roomFor(style)
+  const narrow = narrowStyles[design.titleStyle]
+  // A whole narrow column (a sidebar) drops the centred title's lines, so its titles all match
+  const crowded = design.titleStyle === 'centered' && width < centredMinWidth
+  const style = narrow && (margin || crowded || !fits(design.titleStyle)) ? narrow : design.titleStyle
+  const room = roomFor(style)
   const size = fittingSize(longest, room, font, 0.8)
-  return (
-    <View>
-      <Text
-        style={{
-          fontFamily: v.headingFont,
-          fontSize: size,
-          fontWeight: 'bold',
-          lineHeight: 1.25,
-          // Wider spacing would make CV-reading software read "P E R F I L"
-          letterSpacing: upper ? titleSpacing : 0,
-          color: v.titleColor,
-        }}
-      >
-        {fitWords(shown, room, { ...font, size })}
-      </Text>
-      {design.titleStyle !== 'plain' && <View style={{ height: 0.8, marginTop: 3, backgroundColor: v.lineColor }}/>}
-    </View>
+  // Without its lines a centred title stays centred; only the title column aligns it left
+  const centred = design.titleStyle === 'centered' && !margin
+  const text = (
+    <Text
+      style={{
+        flexShrink: 1,
+        fontFamily: v.headingFont,
+        fontSize: size,
+        fontWeight: 'bold',
+        lineHeight: 1.25,
+        // Wider spacing would make CV-reading software read "P E R F I L"
+        letterSpacing: upper ? titleSpacing : 0,
+        color: v.titleColor,
+        textAlign: centred ? 'center' : 'left',
+      }}
+    >
+      {fitWords(shown, room, { ...font, size })}
+    </Text>
   )
+  // The icon is only a drawing beside the title, which stays real text
+  const label = design.titleIcons ? (
+    <View style={{ flexDirection: 'row', alignItems: 'center', flexShrink: 1 }}>
+      <View style={{ marginRight: 6 }}><SectionIcon section={icon} size={iconSize} color={v.iconColor}/></View>
+      {text}
+    </View>
+  ) : text
+  const line = (extra) => <View style={{ height: 0.8, backgroundColor: v.lineColor, ...extra }}/>
+  const beside = { flexGrow: 1, minWidth: 16 }
+
+  if (style === 'underline') return <View>{label}{line({ marginTop: 3 })}</View>
+  if (style === 'doubleLine') return <View>{line({ marginBottom: 3 })}{label}{line({ marginTop: 3 })}</View>
+  if (style === 'shortLine') {
+    return <View>{label}<View style={{ width: 26, height: 2, marginTop: 4, backgroundColor: v.lineColor }}/></View>
+  }
+  if (style === 'lineAfter') {
+    return <View style={{ flexDirection: 'row', alignItems: 'center' }}>{label}{line({ ...beside, marginLeft: 10 })}</View>
+  }
+  if (style === 'centered') {
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        {line({ ...beside, marginRight: 10 })}{label}{line({ ...beside, marginLeft: 10 })}
+      </View>
+    )
+  }
+  if (style === 'leftBar') {
+    return (
+      <View style={{ flexDirection: 'row' }}>
+        <View style={{ width: 3, marginRight: 7, borderRadius: 1, backgroundColor: v.lineColor }}/>
+        {label}
+      </View>
+    )
+  }
+  if (style === 'band') {
+    return <View style={{ paddingVertical: 3, paddingHorizontal: 7, borderRadius: 2, backgroundColor: v.titleBand }}>{label}</View>
+  }
+  return centred ? <View style={{ alignItems: 'center' }}>{label}</View> : label
 }
 
 /**
  * A section: its title stays on the same page as the first block's head (never alone at the
  * bottom of a page); every block's head is kept together and the rest flows across pages.
  * With `margin` (the title column's width, in points) the title goes in a column on the left
- * and the content beside it; `ctx.width` is then the content's width.
+ * and the content beside it; `ctx.width` is then the content's width. `icon`: the section's key,
+ * for its icon beside the title.
  */
-export function Section({ title, blocks, ctx, first = false, margin = 0 }) {
+export function Section({ title, icon, blocks, ctx, first = false, margin = 0 }) {
   if (blocks.length === 0) return null
   const [one, ...others] = blocks
   // Every piece of content is indented on its own, rather than the whole column being one box
@@ -88,7 +143,7 @@ export function Section({ title, blocks, ctx, first = false, margin = 0 }) {
     <View style={{ marginTop: first ? 0 : 15 * ctx.v.sections }}>
       <View wrap={false} style={margin ? { flexDirection: 'row' } : {}}>
         <View style={margin ? { width: margin } : {}}>
-          <SectionTitle title={title} ctx={ctx} width={margin || ctx.width}/>
+          <SectionTitle title={title} icon={icon} ctx={ctx} width={margin || ctx.width} margin={margin > 0}/>
         </View>
         <View style={margin ? { flex: 1, marginLeft: marginGap } : { marginTop: 5 }}>{one.head}</View>
       </View>

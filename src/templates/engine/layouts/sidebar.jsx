@@ -6,6 +6,7 @@ import { CvPage } from '../page.jsx'
 import { Header, Photo, Section } from '../parts.jsx'
 import { detailsBlocks, sectionBlocks } from '../blocks.jsx'
 import { pageStyle } from '../values.js'
+import { darken, lighten } from '../../../data/design.js'
 
 // Share of the page each sidebar width takes, band included
 const widths = [0.29, 0.33, 0.37]
@@ -13,8 +14,23 @@ const columnGap = 22
 
 // The colours inside the sidebar: on a strong fill the text turns light (or dark on a light accent)
 function sidebarValues(v, fill) {
+  // A title's band must stand out from the soft band, which has the same light tint
+  if (fill === 'soft') return { ...v, titleBand: lighten(v.accent, 0.74) }
   if (fill !== 'strong') return v
-  return { ...v, ink: v.onAccent, muted: v.onAccentMuted, nameColor: v.onAccent, titleColor: v.onAccent, lineColor: v.onAccentMuted, linkColor: v.onAccent, photoBorderColor: v.onAccent }
+  const light = v.onAccent === '#ffffff'
+  return {
+    ...v,
+    ink: v.onAccent,
+    muted: v.onAccentMuted,
+    nameColor: v.onAccent,
+    titleColor: v.onAccent,
+    lineColor: v.onAccentMuted,
+    linkColor: v.onAccent,
+    iconColor: v.onAccent,
+    photoBorderColor: v.onAccent,
+    // A band behind a title: a shade of the sidebar's own colour, under the same light text
+    titleBand: light ? darken(v.accent, 0.25) : lighten(v.accent, 0.35),
+  }
 }
 
 // «Barra lateral»: a main column, with the header at its top, and a narrower sidebar holding the
@@ -56,7 +72,7 @@ export default function SidebarColumns({ cv, v }) {
               bleed={{ top: v.marginY, left: left ? columnGap : v.marginX, right: left ? v.marginX : columnGap }}/>
           </View>
           {sections.filter(({ key }) => !inSidebar(key)).map((section, i) => (
-            <Section key={section.key} first={i === 0} title={sectionTitle(cv, section.key)} blocks={sectionBlocks(section, main)} ctx={main}/>
+            <Section key={section.key} icon={section.key} first={i === 0} title={sectionTitle(cv, section.key)} blocks={sectionBlocks(section, main)} ctx={main}/>
           ))}
           <Signature cv={cv}/>
         </View>
@@ -67,11 +83,12 @@ export default function SidebarColumns({ cv, v }) {
             </View>
           )}
           {details.otherDetails.length > 0 && (
-            <Section first={!sidebarPhoto} title={texts.personal.title} blocks={detailsBlocks(details.otherDetails, side, 1)} ctx={side}/>
+            <Section first={!sidebarPhoto} icon="personal" title={texts.personal.title} blocks={detailsBlocks(details.otherDetails, side, 1)} ctx={side}/>
           )}
           {sections.filter(({ key }) => inSidebar(key)).map((section, i) => (
             <Section
               key={section.key}
+              icon={section.key}
               first={i === 0 && details.otherDetails.length === 0 && !sidebarPhoto}
               title={sectionTitle(cv, section.key)}
               blocks={sectionBlocks(section, side)}

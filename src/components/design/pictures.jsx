@@ -38,6 +38,30 @@ export function ContactPicture({ layout }) {
   )
 }
 
+// A section title in each style, with two lines of text under it
+export function TitlePicture({ style }) {
+  const centred = style === 'centered'
+  const x = { leftBar: 9, band: 8 }[style] ?? 5
+  const title = centred ? <Title x={14} y={12} width={12}/> : <Title x={x} y={12} width={style === 'lineAfter' ? 12 : 16}/>
+  const decoration = {
+    underline: <line className="pic-strong" x1="5" x2="35" y1="17" y2="17"/>,
+    shortLine: <line className="pic-accent" x1="5" x2="12" y1="17.5" y2="17.5"/>,
+    lineAfter: <line className="pic-strong" x1="20" x2="35" y1="12" y2="12"/>,
+    centered: <><line className="pic-strong" x1="5" x2="11" y1="12" y2="12"/><line className="pic-strong" x1="29" x2="35" y1="12" y2="12"/></>,
+    leftBar: <line className="pic-accent" x1="5.5" x2="5.5" y1="9" y2="15"/>,
+    band: <rect className="pic-fill" x="4" y="8" width="32" height="8" rx="1.5"/>,
+    doubleLine: <><line className="pic-strong" x1="5" x2="35" y1="7" y2="7"/><line className="pic-strong" x1="5" x2="35" y1="17" y2="17"/></>,
+  }[style]
+  return (
+    <svg viewBox="0 0 40 32" width="40" height="32" aria-hidden="true">
+      <rect className="pic-sheet" x="0.5" y="0.5" width="39" height="31" rx="2"/>
+      {decoration}
+      {title}
+      <Lines x1={5} x2={35} y={23} count={2} gap={4}/>
+    </svg>
+  )
+}
+
 // The photo's shape on its own, with a person inside
 export function PhotoShapePicture({ shape }) {
   const frame = {

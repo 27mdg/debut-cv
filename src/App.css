@@ -452,6 +452,8 @@ button:hover .trash-lid { rotate: -16deg; }
 .option-tile.chosen .pic-strong { stroke: var(--forest); }
 .option-tile.chosen .pic-title { stroke: var(--forest); }
 .option-tile.chosen .pic-fill { fill: var(--mint); }
+.pic-accent { stroke: var(--ink-muted); stroke-width: 2.4; stroke-linecap: round; }
+.option-tile.chosen .pic-accent { stroke: var(--forest); }
 .pic-photo { fill: var(--sunken); stroke: var(--ink-muted); stroke-width: 1.4; }
 .pic-person { fill: var(--stone); }
 .option-tile.chosen .pic-photo { fill: var(--surface); stroke: var(--forest); }
