@@ -78,6 +78,67 @@ export function DatePicture({ place }) {
   )
 }
 
+function Small({ children }) {
+  return (
+    <svg viewBox="0 0 40 32" width="40" height="32" aria-hidden="true">
+      <rect className="pic-sheet" x="0.5" y="0.5" width="39" height="31" rx="2"/>
+      {children}
+    </svg>
+  )
+}
+
+// Skills as a running list, in two columns or as tags
+export function SkillsPicture({ display }) {
+  const piece = (x, y, width, key) => <line key={key} className="pic-strong" x1={x} x2={x + width} y1={y} y2={y}/>
+  if (display === 'tags') {
+    const tags = [[4, 7, 13], [19, 7, 9], [30, 7, 6], [4, 16, 9], [15, 16, 15], [4, 25, 12], [18, 25, 9]]
+    return (
+      <Small>
+        {tags.map(([x, y, width]) => <rect key={`${x}-${y}`} className="pic-fill" x={x} y={y} width={width} height="6" rx="3"/>)}
+        {tags.map(([x, y, width]) => piece(x + 2.5, y + 3, width - 5, `t${x}-${y}`))}
+      </Small>
+    )
+  }
+  if (display === 'columns') {
+    return (
+      <Small>
+        {[8, 14, 20, 26].flatMap((y, i) => [piece(5, y, 9 + (i % 2) * 3, `a${y}`), piece(22, y, 11 - (i % 2) * 3, `b${y}`)])}
+      </Small>
+    )
+  }
+  return (
+    <Small>
+      {piece(5, 9, 8, 1)}{piece(16, 9, 11, 2)}{piece(30, 9, 5, 3)}
+      {piece(5, 15, 12, 4)}{piece(20, 15, 6, 5)}{piece(29, 15, 6, 6)}
+      {piece(5, 21, 7, 7)}{piece(15, 21, 9, 8)}
+    </Small>
+  )
+}
+
+// A level: the word alone, or the word with dots or a bar
+export function LevelPicture({ kind }) {
+  const rows = [[9, 4], [18, 2], [27, 3]]
+  return (
+    <Small>
+      {rows.map(([y, level]) => (
+        <g key={y}>
+          <line className="pic-strong" x1="5" x2="12" y1={y} y2={y}/>
+          <line className="pic-text" x1={kind === 'word' ? 24 : 15} x2={kind === 'word' ? 35 : 20} y1={y} y2={y}/>
+          {kind === 'dots' && [0, 1, 2, 3, 4].map((n) => (
+            <circle key={n} className={n < level ? 'pic-dot' : 'pic-track'} cx={23.5 + n * 2.9} cy={y} r="1.2"/>
+          ))}
+          {kind === 'bar' && (
+            <>
+              <rect className="pic-track" x="23" y={y - 1.2} width="12.5" height="2.4" rx="1.2"/>
+              <rect className="pic-dot" x="23" y={y - 1.2} width={(12.5 * level) / 5} height="2.4" rx="1.2"/>
+            </>
+          )}
+        </g>
+      ))}
+    </Small>
+  )
+}
+
 // The photo's shape on its own, with a person inside
 export function PhotoShapePicture({ shape }) {
   const frame = {

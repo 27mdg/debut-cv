@@ -15,9 +15,10 @@ const columnGap = 22
 // The colours inside the sidebar: on a strong fill the text turns light (or dark on a light accent)
 function sidebarValues(v, fill) {
   // A title's band must stand out from the soft band, which has the same light tint
-  if (fill === 'soft') return { ...v, titleBand: lighten(v.accent, 0.74) }
+  if (fill === 'soft') return { ...v, titleBand: lighten(v.accent, 0.74), tagFill: '#ffffff', levelTrack: '#ffffff' }
   if (fill !== 'strong') return v
   const light = v.onAccent === '#ffffff'
+  const shade = light ? darken(v.accent, 0.25) : lighten(v.accent, 0.35)
   return {
     ...v,
     ink: v.onAccent,
@@ -29,7 +30,10 @@ function sidebarValues(v, fill) {
     iconColor: v.onAccent,
     photoBorderColor: v.onAccent,
     // A band behind a title: a shade of the sidebar's own colour, under the same light text
-    titleBand: light ? darken(v.accent, 0.25) : lighten(v.accent, 0.35),
+    titleBand: shade,
+    levelColor: v.onAccent,
+    levelTrack: shade,
+    tagFill: shade,
   }
 }
 

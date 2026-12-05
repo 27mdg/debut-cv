@@ -45,9 +45,22 @@ export function pageWithFooter(pageStyle, cv) {
   return [pageStyle, { paddingBottom: bottom + footerSpace }]
 }
 
-/** A language's level and its official certificate, e.g. 'C1 – Avanzado · Cambridge C1 Advanced', or ''. */
-export function languageLevel(item) {
-  return join([texts.common.languageLevels[item.level], item.certificate])
+/**
+ * A language's level and its official certificate, e.g. 'C1 – Avanzado · Cambridge C1 Advanced',
+ * or ''. `style` 'code' writes only 'C1' ('Nativo' has no code and stays a word).
+ */
+export function languageLevel(item, style = 'word') {
+  const code = style === 'code' && item.level !== 'native' && item.level in texts.common.languageLevels
+  return join([code ? item.level : texts.common.languageLevels[item.level], item.certificate])
+}
+
+// Language levels on the skills' scale of 1–5, for dots and bars. CEFR has six steps: the two
+// basic ones share the first dot, so B2, the level most job offers ask for, keeps its own.
+const languageScale = { A1: 1, A2: 1, B1: 2, B2: 3, C1: 4, C2: 5, native: 5 }
+
+/** A language level as 1–5, or 0 when there is none. */
+export function languageScore(level) {
+  return languageScale[level] ?? 0
 }
 
 /** The title a section has in the CV: the one the user wrote, or the usual one. */

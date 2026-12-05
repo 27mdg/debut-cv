@@ -1,7 +1,7 @@
 import { View } from '@react-pdf/renderer'
 import Text from '../parts/Text.jsx'
 import texts from '../../locales/index.js'
-import { hasText, itemParts, join, languageLevel, parseRichText } from '../format.js'
+import { hasText, itemParts, join, languageLevel, languageScore, parseRichText } from '../format.js'
 import { fitWords, textWidth } from './measure.js'
 import { textFont, timelineRoom } from './values.js'
 import { Bullet, Segments } from './parts.jsx'
@@ -118,16 +118,95 @@ function entryBlock(key, item, ctx) {
 
 const commaField = { hobbies: 'interest', qualities: 'quality' }
 
+const skillWord = (item) => (item.level !== '' ? texts.common.skillLevels[item.level] ?? '' : '')
+
 function skillWithLevel(item) {
-  return item.level !== '' ? `${item.skill} (${texts.common.skillLevels[item.level]})` : item.skill
+  const word = skillWord(item)
+  return word ? `${item.skill} (${word})` : item.skill
 }
+
+const smallFont = (v) => ({ family: v.font[0], size: v.smallSize })
+
+// Width in points of a level's drawing
+function drawingWidth(kind, v) {
+  const dot = 5 * v.scale
+  return kind === 'dots' ? dot * 5 + dot * 0.6 * 4 : 46 * v.scale
+}
+
+// A level of 1–5 drawn as dots or a bar. Only ever beside the level's word: CV-reading
+// software cannot read a drawing.
+function levelDrawing(kind, level, v, style, barWidth = drawingWidth('bar', v)) {
+  if (kind === 'dots') {
+    const dot = 5 * v.scale
+    return (
+      <View style={[{ flexDirection: 'row' }, style]}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <View key={n} style={{
+            width: dot, height: dot, borderRadius: dot / 2, marginLeft: n > 1 ? dot * 0.6 : 0,
+            backgroundColor: n <= level ? v.levelColor : v.levelTrack,
+          }}/>
+        ))}
+      </View>
+    )
+  }
+  const width = barWidth
+  const height = 4 * v.scale
+  return (
+    <View style={[{ width, height, borderRadius: height / 2, backgroundColor: v.levelTrack }, style]}>
+      <View style={{ width: (width * level) / 5, height, borderRadius: height / 2, backgroundColor: v.levelColor }}/>
+    </View>
+  )
+}
+
+/**
+ * A skill or language with its level: the name, the level's word (muted) and, if chosen, its
+ * dots or bar. All on one row where they fit; otherwise the word, then the drawing, go below.
+ */
+function levelRow({ name, word, level, width, bold }, ctx) {
+  const { v, design } = ctx
+  const kind = level > 0 && design.levelDisplay !== 'word' ? design.levelDisplay : null
+  // The same line height as the name, so the smaller word sits on its line
+  const small = { fontSize: v.smallSize, color: v.muted, lineHeight: (v.lineHeight * v.textSize) / v.smallSize }
+  const nameWidth = textWidth(name, textFont(v, bold)) ?? Infinity
+  const wordWidth = hasText(word) ? textWidth(word, smallFont(v)) ?? Infinity : 0
+  const drawing = kind ? drawingWidth(kind, v) + (wordWidth ? 6 : 0) : 0
+  const nameText = <Text style={[{ flex: 1 }, bold && { fontWeight: 'bold' }]}>{fitWords(name, width, textFont(v, bold))}</Text>
+
+  if (nameWidth + 10 + wordWidth + drawing <= width) {
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        {nameText}
+        {wordWidth > 0 && <Text style={[small, { marginLeft: 10 }]}>{word}</Text>}
+        {kind && levelDrawing(kind, level, v, { marginLeft: wordWidth ? 6 : 10 })}
+      </View>
+    )
+  }
+  const wordBeside = wordWidth > 0 && nameWidth + 10 + wordWidth <= width
+  return (
+    <View>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        {nameText}
+        {wordBeside && <Text style={[small, { marginLeft: 10 }]}>{word}</Text>}
+      </View>
+      {wordWidth > 0 && !wordBeside && <Text style={small}>{fitWords(word, width, smallFont(v))}</Text>}
+      {kind && levelDrawing(kind, level, v, { marginTop: 2, marginBottom: 1 }, width)}
+    </View>
+  )
+}
+
+// A column is not made narrower than this (points): fewer columns are drawn instead
+const minCell = 110
+
+const groupName = (group, ctx) => hasText(group.name) && (
+  <Text key="name" style={{ fontWeight: 'bold', marginBottom: 2 * ctx.v.paragraphs }}>{fitWords(group.name, ctx.width, textFont(ctx.v, true))}</Text>
+)
 
 // Skills one per line, in `columns` columns; each row is its own block, so a long list flows
 // onto the next page instead of being squeezed
 function skillRows(groups, ctx) {
   const { v, width, design } = ctx
-  const columns = design.skillsColumns
   const gap = 12
+  const columns = Math.max(1, Math.min(design.skillsColumns, Math.floor((width + gap) / (minCell + gap))))
   const cell = (width - gap * (columns - 1)) / columns
   return groups.flatMap((group, g) => {
     const items = group.items.filter((item) => hasText(item.skill))
@@ -137,12 +216,12 @@ function skillRows(groups, ctx) {
       key: `g${g}r${r}`,
       gap: r === 0 && g > 0 ? 5 * v.paragraphs : 2 * v.paragraphs,
       head: [
-        r === 0 && hasText(group.name) && (
-          <Text key="name" style={{ fontWeight: 'bold', marginBottom: 2 * v.paragraphs }}>{fitWords(group.name, width, textFont(v, true))}</Text>
-        ),
+        r === 0 && groupName(group, ctx),
         <View key="row" style={{ flexDirection: 'row' }}>
           {row.map((item, i) => (
-            <Text key={item.id} style={{ width: cell, marginLeft: i ? gap : 0 }}>{fitWords(skillWithLevel(item), cell, textFont(v))}</Text>
+            <View key={item.id} style={{ width: cell, marginLeft: i ? gap : 0 }}>
+              {levelRow({ name: item.skill, word: skillWord(item), level: Number(item.level) || 0, width: cell }, ctx)}
+            </View>
           ))}
         </View>,
       ].filter(Boolean),
@@ -151,7 +230,49 @@ function skillRows(groups, ctx) {
   })
 }
 
-// Skills grouped by category; as comma lists (the category's name first, in bold) or in rows
+// Skills as small tinted labels that wrap; each line of them is its own block (measured here,
+// as react-pdf cannot say where a wrapped row broke), so a long list flows onto the next page
+function skillTags(groups, ctx) {
+  const { v, width } = ctx
+  const pad = 6 * v.scale
+  const gap = 4 * v.scale
+  // A one-line tag's ends are round; one that wraps in a narrow column stays a rounded box
+  const radius = (v.lineHeight * v.textSize) / 2 + 1.5 * v.scale
+  return groups.flatMap((group, g) => {
+    const lines = [[]]
+    let used = 0
+    for (const item of group.items.filter((entry) => hasText(entry.skill))) {
+      const label = skillWithLevel(item)
+      const tagWidth = Math.min(width, (textWidth(label, textFont(v)) ?? width) + pad * 2)
+      if (lines.at(-1).length && used + gap + tagWidth > width) {
+        lines.push([])
+        used = 0
+      }
+      used += (lines.at(-1).length ? gap : 0) + tagWidth
+      lines.at(-1).push({ id: item.id, label })
+    }
+    return lines.filter((line) => line.length).map((line, l) => ({
+      key: `g${g}l${l}`,
+      gap: l === 0 && g > 0 ? 5 * v.paragraphs : gap,
+      head: [
+        l === 0 && groupName(group, ctx),
+        <View key="tags" style={{ flexDirection: 'row' }}>
+          {line.map((tag, i) => (
+            <View key={tag.id} style={{
+              marginLeft: i ? gap : 0, paddingHorizontal: pad, paddingVertical: 1.5 * v.scale,
+              borderRadius: radius, backgroundColor: v.tagFill, maxWidth: width,
+            }}>
+              <Text>{fitWords(tag.label, width - pad * 2, textFont(v))}</Text>
+            </View>
+          ))}
+        </View>,
+      ].filter(Boolean),
+      rest: [],
+    }))
+  })
+}
+
+// Skills grouped by category; as comma lists (the category's name first, in bold), rows or tags
 function skillBlocks(list, ctx) {
   const { v, width } = ctx
   const groups = []
@@ -160,6 +281,7 @@ function skillBlocks(list, ctx) {
     groups.at(-1).items.push(item)
   }
   if (ctx.design.skillsDisplay === 'columns') return skillRows(groups, ctx)
+  if (ctx.design.skillsDisplay === 'tags') return skillTags(groups, ctx)
   return groups.map((group, i) => {
     const words = group.items
       .filter((item) => hasText(item.skill))
@@ -179,18 +301,26 @@ function skillBlocks(list, ctx) {
 }
 
 function languageBlocks(list, ctx) {
-  const { v, width } = ctx
-  return list.filter((item) => hasText(item.language) || hasText(languageLevel(item))).map((item) => ({
-    key: item.id,
-    gap: 3 * v.paragraphs,
-    head: [
-      <Text key="line">
-        <Text style={{ fontWeight: 'bold' }}>{fitWords(item.language, width, textFont(v, true))}</Text>
-        {hasText(languageLevel(item)) && <Text style={{ color: v.muted }}>{hasText(item.language) ? ' — ' : ''}{languageLevel(item)}</Text>}
-      </Text>,
-    ],
-    rest: [],
-  }))
+  const { v, width, design } = ctx
+  return list.filter((item) => hasText(item.language) || hasText(languageLevel(item))).map((item) => {
+    const level = languageLevel(item, design.languageLevelStyle)
+    const score = languageScore(item.level)
+    // Dots or a bar need the language's name beside them
+    const drawn = design.levelDisplay !== 'word' && score > 0 && hasText(item.language)
+    return {
+      key: item.id,
+      gap: 3 * v.paragraphs,
+      head: [
+        drawn ? <View key="line">{levelRow({ name: item.language, word: level, level: score, width, bold: true }, ctx)}</View> : (
+          <Text key="line">
+            <Text style={{ fontWeight: 'bold' }}>{fitWords(item.language, width, textFont(v, true))}</Text>
+            {hasText(level) && <Text style={{ color: v.muted }}>{hasText(item.language) ? ' — ' : ''}{level}</Text>}
+          </Text>
+        ),
+      ],
+      rest: [],
+    }
+  })
 }
 
 function textBlocks(text, ctx) {

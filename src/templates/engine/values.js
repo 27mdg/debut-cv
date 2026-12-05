@@ -1,5 +1,5 @@
 import texts from '../../locales/index.js'
-import { designValues, fontFamilies, fonts } from '../../data/design.js'
+import { designValues, fontFamilies, fonts, lighten } from '../../data/design.js'
 
 // Page sizes in points
 const pageSizes = { A4: [595.28, 841.89], LETTER: [612, 792] }
@@ -37,6 +37,10 @@ export function engineValues(design, look) {
     iconColor: design.accentIcons ? v.accentText : ink,
     photoBorderColor: v.accent,
     titleBand: v.accentLight,
+    // Skill and language levels (dots, bars) and skill tags
+    levelColor: v.accent,
+    levelTrack: lighten(v.accent, 0.8),
+    tagFill: v.accentLight,
   }
 }
 

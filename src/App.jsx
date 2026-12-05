@@ -209,6 +209,11 @@ function App() {
     setCv((previous) => ({ ...previous, design: { ...previous.design, [field]: value } }))
   }, [])
 
+  // The same switch as at the top of Skills, also offered in «Modo diseño»
+  const changeShowLevels = useCallback((on) => {
+    changeSection('sectionSettings', (settings) => ({ ...settings, skills: { ...settings.skills, hideLevel: !on } }))
+  }, [changeSection])
+
   // The CV's language (only its PDF's fixed texts; the site keeps its own)
   const changeLanguage = useCallback((code) => changeSection('language', code), [changeSection])
 
@@ -669,7 +674,7 @@ function App() {
           </section>
           <Splitter/>
           <PreviewPanel cv={cv} onTemplateChange={changeTemplate} onDesignChange={changeDesign}
-            onDesignReset={resetDesign} onLanguageChange={changeLanguage}/>
+            onDesignReset={resetDesign} onShowLevels={changeShowLevels} onLanguageChange={changeLanguage}/>
         </main>
         <UndoToast undos={undos.list} shown={undos.shown} onShow={showUndo} onUndo={runUndo} onClose={closeUndo}/>
         <HintLayer/>

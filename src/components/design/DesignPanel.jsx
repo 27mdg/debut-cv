@@ -2,12 +2,12 @@ import { memo } from 'react'
 import texts from '../../locales/index.js'
 import { designChoices } from '../../data/design.js'
 import { isCustomized, lookInfo } from '../../templates/looks.js'
-import { ArrowIcon, EntriesIcon, LayoutIcon, PersonIcon, PhotoIcon, TitleIcon } from '../Icons.jsx'
+import { ArrowIcon, EntriesIcon, LayoutIcon, PersonIcon, PhotoIcon, StarIcon, TitleIcon } from '../Icons.jsx'
 import { Thumbnail } from '../TemplatePicker.jsx'
 import Segmented from '../Segmented.jsx'
 import { DateFormats } from '../DateMenu.jsx'
 import OptionTiles from './OptionTiles.jsx'
-import { ContactPicture, DatePicture, LayoutPicture, PhotoShapePicture, TitlePicture } from './pictures.jsx'
+import { ContactPicture, DatePicture, LayoutPicture, LevelPicture, PhotoShapePicture, SkillsPicture, TitlePicture } from './pictures.jsx'
 
 function Group({ title, icon: Icon, open, children }) {
   return (
@@ -173,6 +173,38 @@ function Entries({ design, onChange }) {
   )
 }
 
+function Skills({ design, showLevels, onShowLevels, onChange }) {
+  const t = texts.design
+  const displays = designChoices.skillsDisplay.map((value) => ({
+    value, label: t.skillsDisplays[value], picture: <SkillsPicture display={value}/>,
+  }))
+  const levels = designChoices.levelDisplay.map((value) => ({
+    value, label: t.levelDisplays[value], picture: <LevelPicture kind={value}/>,
+  }))
+  return (
+    <>
+      <Option title={t.skillsDisplay}>
+        <OptionTiles label={t.skillsDisplay} options={displays} value={design.skillsDisplay}
+          onChange={(value) => onChange('skillsDisplay', value)}/>
+      </Option>
+      {design.skillsDisplay === 'columns' && (
+        <Choice name="skillsColumns" title={t.skillsColumns} labels={t.columnCounts} design={design} onChange={onChange}/>
+      )}
+      <Option title={t.levelDisplay}>
+        <label className="switch-label design-switch">
+          <span>{t.showSkillLevels}</span>
+          <input type="checkbox" role="switch" className="toggle" checked={showLevels}
+            onChange={(e) => onShowLevels(e.target.checked)}/>
+        </label>
+        <OptionTiles label={t.levelDisplay} options={levels} value={design.levelDisplay}
+          onChange={(value) => onChange('levelDisplay', value)}/>
+        <p className="menu-note design-after">{design.levelDisplay === 'word' ? t.levelWordNote : t.levelDrawingNote}</p>
+      </Option>
+      <Choice name="languageLevelStyle" title={t.languageLevelStyle} labels={t.languageLevelStyles} design={design} onChange={onChange}/>
+    </>
+  )
+}
+
 function Structure({ design, sections, onChange }) {
   const t = texts.design
   const layouts = designChoices.layout.map((value) => ({
@@ -212,9 +244,10 @@ function Structure({ design, sections, onChange }) {
 
 /**
  * «Modo diseño»: the customizer beside the full-screen preview. `sections`: the CV's filled
- * sections [{ key, title }], for the sidebar's switches; `photo`: 'shown', 'missing' or 'anonymous' (the CV hides it).
+ * sections [{ key, title }], for the sidebar's switches; `photo`: 'shown', 'missing' or 'anonymous' (the CV hides it);
+ * `showLevels`: the Skills section's «Mostrar el nivel» switch, changed with `onShowLevels(on)`.
  */
-function DesignPanel({ template, design, sections, photo, onChange, onReset, onClose }) {
+function DesignPanel({ template, design, sections, photo, showLevels, onShowLevels, onChange, onReset, onClose }) {
   const t = texts.design
   const look = lookInfo(template)
   const name = texts.templates[template] ?? template
@@ -257,6 +290,9 @@ function DesignPanel({ template, design, sections, photo, onChange, onReset, onC
             </Group>
             <Group title={t.groups.entries} icon={EntriesIcon}>
               <Entries design={design} onChange={onChange}/>
+            </Group>
+            <Group title={t.groups.skills} icon={StarIcon}>
+              <Skills design={design} showLevels={showLevels} onShowLevels={onShowLevels} onChange={onChange}/>
             </Group>
           </>
         ) : (

@@ -79,7 +79,7 @@ function withTransition(update, direction) {
  * for React to redraw what changed, and from App that was the whole form, which froze the
  * start of the animation on modest computers.
  */
-function PreviewPanel({ cv, onTemplateChange, onDesignChange, onDesignReset, onLanguageChange }) {
+function PreviewPanel({ cv, onTemplateChange, onDesignChange, onDesignReset, onShowLevels, onLanguageChange }) {
   const [fullScreen, setFullScreen] = useState(false)
   // «Modo diseño» is full screen with the design panel; closing it goes back to what was before
   const [designMode, setDesignMode] = useState(false)
@@ -120,6 +120,7 @@ function PreviewPanel({ cv, onTemplateChange, onDesignChange, onDesignReset, onL
       {designMode && (
         <DesignPanel template={cv.template} design={cv.design} sections={sections}
           photo={!cv.personal.photo ? 'missing' : cv.anonymous ? 'anonymous' : 'shown'}
+          showLevels={!cv.sectionSettings.skills?.hideLevel} onShowLevels={onShowLevels}
           onChange={onDesignChange} onReset={onDesignReset} onClose={closeDesignMode}/>
       )}
       <Suspense fallback={<p className="loading">{texts.preview.loading}</p>}>
