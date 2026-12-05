@@ -136,6 +136,7 @@ function PreviewPanel({ cv, onTemplateChange, onDesignChange, onDesignReset, onS
         fullScreen={shownFull}
         onFullScreenChange={changeFullScreen}
         onCustomize={designMode ? undefined : openDesignMode}
+        designMode={designMode}
       />
     </section>
   )

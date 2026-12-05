@@ -1,11 +1,18 @@
 import { memo } from 'react'
 import texts from '../../locales/index.js'
-import { designChoices } from '../../data/design.js'
+import { designChoices, fonts } from '../../data/design.js'
+import { templateInfo } from '../../templates/list.js'
 import { isCustomized, lookInfo } from '../../templates/looks.js'
-import { ArrowIcon, EntriesIcon, LayoutIcon, PersonIcon, PhotoIcon, StarIcon, TitleIcon } from '../Icons.jsx'
+import {
+  ArrowIcon, ColorsIcon, EntriesIcon, FontIcon, LayoutIcon, PersonIcon, PhotoIcon, SpacingIcon, StarIcon, TemplatesIcon, TitleIcon,
+} from '../Icons.jsx'
 import { Thumbnail } from '../TemplatePicker.jsx'
 import Segmented from '../Segmented.jsx'
 import { DateFormats } from '../DateMenu.jsx'
+import ColorMenu from '../ColorMenu.jsx'
+import FontMenu from '../FontMenu.jsx'
+import SpacingMenu from '../SpacingMenu.jsx'
+import Select from '../form/Select.jsx'
 import OptionTiles from './OptionTiles.jsx'
 import { ContactPicture, DatePicture, LayoutPicture, LevelPicture, PhotoShapePicture, SkillsPicture, TitlePicture } from './pictures.jsx'
 
@@ -205,6 +212,53 @@ function Skills({ design, showLevels, onShowLevels, onChange }) {
   )
 }
 
+function Colour({ design, defaultColor, onChange }) {
+  const t = texts.design
+  return (
+    <>
+      <Option title={t.colour}>
+        <ColorMenu design={design} defaultColor={defaultColor} onChange={onChange}/>
+      </Option>
+      <Option title={t.accentUses}>
+        {['accentName', 'accentTitles', 'accentLines', 'accentIcons', 'accentLinks'].map((name) => (
+          <Switch key={name} name={name} title={t.accentParts[name]} design={design} onChange={onChange}/>
+        ))}
+      </Option>
+    </>
+  )
+}
+
+function Lettering({ design, defaultFont, onChange }) {
+  const t = texts.design
+  return (
+    <>
+      <FontMenu design={design} defaultFont={defaultFont} onChange={onChange}/>
+      <Option title={t.headingFont}>
+        <Select value={design.headingFont} aria-label={t.headingFont} onChange={(e) => onChange('headingFont', e.target.value)}>
+          <option value="">{t.sameFont}</option>
+          {fonts.map((font) => <option key={font.id} value={font.id}>{font.name}</option>)}
+        </Select>
+      </Option>
+    </>
+  )
+}
+
+function PageOptions({ design, onChange }) {
+  const t = texts.design
+  return (
+    <>
+      <Option title={t.pageSize}>
+        <Segmented label={t.pageSize} value={design.pageSize} onChange={(value) => onChange('pageSize', value)}
+          options={designChoices.pageSize.map((value) => ({ value, label: t.pageSizes[value || 'auto'] }))}/>
+        <p className="menu-note design-after">{t.pageSizeNote(texts.common.paperSize)}</p>
+      </Option>
+      <Option title={t.titleExtras}>
+        <Switch name="pageNumbers" title={t.pageNumbers} design={design} onChange={onChange}/>
+      </Option>
+    </>
+  )
+}
+
 function Structure({ design, sections, onChange }) {
   const t = texts.design
   const layouts = designChoices.layout.map((value) => ({
@@ -252,6 +306,7 @@ function DesignPanel({ template, design, sections, photo, showLevels, onShowLeve
   const look = lookInfo(template)
   const name = texts.templates[template] ?? template
   const customized = look && isCustomized(design, look)
+  const info = templateInfo(template)
 
   return (
     <aside className="design-panel" aria-label={t.title}>
@@ -279,6 +334,15 @@ function DesignPanel({ template, design, sections, photo, showLevels, onShowLeve
             <Group title={t.groups.structure} icon={LayoutIcon}>
               <Structure design={design} sections={sections} onChange={onChange}/>
             </Group>
+            <Group title={t.groups.colour} icon={ColorsIcon}>
+              <Colour design={design} defaultColor={info.defaultColor} onChange={onChange}/>
+            </Group>
+            <Group title={t.groups.font} icon={FontIcon}>
+              <Lettering design={design} defaultFont={info.defaultFont} onChange={onChange}/>
+            </Group>
+            <Group title={t.groups.spacing} icon={SpacingIcon}>
+              <SpacingMenu design={design} onChange={onChange}/>
+            </Group>
             <Group title={t.groups.header} icon={PersonIcon}>
               <Header design={design} onChange={onChange}/>
             </Group>
@@ -293,6 +357,9 @@ function DesignPanel({ template, design, sections, photo, showLevels, onShowLeve
             </Group>
             <Group title={t.groups.skills} icon={StarIcon}>
               <Skills design={design} showLevels={showLevels} onShowLevels={onShowLevels} onChange={onChange}/>
+            </Group>
+            <Group title={t.groups.page} icon={TemplatesIcon}>
+              <PageOptions design={design} onChange={onChange}/>
             </Group>
           </>
         ) : (
