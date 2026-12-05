@@ -18,6 +18,8 @@ export function engineValues(design, look) {
   const pageSize = design.pageSize || texts.common.paperSize
   const [pageWidth, pageHeight] = pageSizes[pageSize] ?? pageSizes.A4
   const ink = '#222222'
+  // A decoration lives in the margins (decoration.jsx): they grow a little so it has room
+  const decorated = design.decoration && design.decoration !== 'none'
   return {
     ...v,
     pageSize,
@@ -25,8 +27,8 @@ export function engineValues(design, look) {
     pageHeight,
     textSize: 10 * v.scale,
     smallSize: 9 * v.scale,
-    marginX: 50 * v.margins,
-    marginY: 42 * v.margins,
+    marginX: 50 * v.margins + (decorated ? 16 : 0),
+    marginY: 42 * v.margins + (decorated ? 12 : 0),
     headingFont: fontList(design.headingFont, v.font),
     ink,
     muted: '#5f5f5f',

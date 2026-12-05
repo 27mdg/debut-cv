@@ -68,7 +68,9 @@ export default function SidebarColumns({ cv, v }) {
   const sidebarPhoto = design.photoPlace === 'sidebar' && cv.personal.photo
 
   return (
-    <CvPage cv={cv} v={v} style={page} clear={fill === 'none' ? {} : { [left ? 'left' : 'right']: band + columnGap }}>
+    <CvPage cv={cv} v={v} style={page} clear={fill === 'none' ? {} : { [left ? 'left' : 'right']: band + columnGap }}
+      room={{ left: left ? outer : v.marginX, right: left ? v.marginX : outer }}
+      bands={fill === 'none' ? {} : { [left ? 'left' : 'right']: fill }}>
       {fill !== 'none' && (
         <View fixed style={{ position: 'absolute', top: 0, bottom: 0, width: band, backgroundColor: bandColor, [left ? 'left' : 'right']: 0 }}/>
       )}
