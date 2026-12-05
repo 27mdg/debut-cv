@@ -9,9 +9,9 @@ import { DateFormats } from '../DateMenu.jsx'
 import OptionTiles from './OptionTiles.jsx'
 import { ContactPicture, DatePicture, LayoutPicture, LevelPicture, PhotoShapePicture, SkillsPicture, TitlePicture } from './pictures.jsx'
 
-function Group({ title, icon: Icon, open, children }) {
+function Group({ title, icon: Icon, children }) {
   return (
-    <details className="section design-group" open={open}>
+    <details className="section design-group">
       <summary>
         <span className="section-icon"><Icon/></span>
         <div className="section-heading"><h2><span className="section-title">{title}</span></h2></div>
@@ -276,7 +276,7 @@ function DesignPanel({ template, design, sections, photo, showLevels, onShowLeve
         </div>
         {look ? (
           <>
-            <Group title={t.groups.structure} icon={LayoutIcon} open>
+            <Group title={t.groups.structure} icon={LayoutIcon}>
               <Structure design={design} sections={sections} onChange={onChange}/>
             </Group>
             <Group title={t.groups.header} icon={PersonIcon}>
