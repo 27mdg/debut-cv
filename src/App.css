@@ -478,6 +478,13 @@ button:hover .trash-lid { rotate: -16deg; }
 .pic-person { fill: var(--stone); }
 .option-tile.chosen .pic-photo { fill: var(--surface); stroke: var(--forest); }
 .option-tile.chosen .pic-person { fill: var(--forest); opacity: 0.45; }
+/* Decorations: lighter than the page's text lines' titles, forest when chosen */
+.pic-deco { fill: var(--ink-muted); opacity: 0.5; }
+.pic-deco-mid { fill: var(--ink-muted); opacity: 0.3; }
+.pic-deco-light { fill: var(--ink-muted); opacity: 0.18; }
+.pic-line { fill: none; stroke: var(--ink-muted); stroke-width: 1.2; stroke-linecap: round; opacity: 0.5; }
+.option-tile.chosen :is(.pic-deco, .pic-deco-mid, .pic-deco-light) { fill: var(--forest); }
+.option-tile.chosen .pic-line { stroke: var(--forest); }
 /* Four choices in one row */
 .option-tiles.four { grid-template-columns: repeat(4, 1fr); }
 @media (prefers-reduced-motion: reduce) {

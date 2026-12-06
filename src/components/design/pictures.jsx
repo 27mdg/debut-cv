@@ -156,6 +156,49 @@ export function PhotoShapePicture({ shape }) {
   )
 }
 
+// A page with each decoration down its right edge (or the frame around it)
+export function DecorationPicture({ motif }) {
+  const drawing = {
+    leaves: (
+      <>
+        <path className="pic-line" d="M37 2Q31 14 35 30"/>
+        <path className="pic-deco" d="M35.5 6q-7-2-8.5 3q6 2.5 8.5-3z"/>
+        <path className="pic-deco-mid" d="M33.6 12q6-1 5 5q-5.5 0-5-5z"/>
+        <path className="pic-deco" d="M33.2 18q-6.5-1-7 4q6 1.5 7-4z"/>
+        <path className="pic-deco-mid" d="M34.2 24q5.5 0 4 5q-5-1-4-5z"/>
+      </>
+    ),
+    geometric: (
+      <>
+        <circle className="pic-deco-light" cx="34" cy="8" r="5.5"/>
+        <circle className="pic-line" cx="34.5" cy="19.5" r="2.6"/>
+        <path className="pic-deco" d="M31 25l6 2.5-5 3.5z"/>
+      </>
+    ),
+    waves: (
+      <>
+        <path className="pic-line" d="M31 2q2.5 4 0 8t0 8t0 8"/>
+        <path className="pic-line" d="M34.5 2q2.5 4 0 8t0 8t0 8t0 6"/>
+        <path className="pic-line" d="M38 2q-1 4 0 8t0 8"/>
+      </>
+    ),
+    dots: [4, 8, 12, 16, 20, 24, 28].flatMap((y) => [29, 33, 37].map((x) => {
+      const r = 1.5 - Math.hypot(38 - x, y - 2) / 22
+      return r > 0.45 ? <circle key={`${x}-${y}`} className="pic-deco" cx={x} cy={y} r={r}/> : null
+    })),
+    frame: <rect className="pic-line" x="2.5" y="2.5" width="35" height="47" rx="1"/>,
+  }[motif]
+  const right = motif === 'none' || motif === 'frame' ? 33 : 26
+  return (
+    <Page>
+      {drawing}
+      <Title x={6} y={9} width={14}/>
+      <Title x={6} y={19}/><Lines x1={6} x2={right} y={24} count={2}/>
+      <Title x={6} y={35}/><Lines x1={6} x2={right} y={40} count={2}/>
+    </Page>
+  )
+}
+
 export function LayoutPicture({ layout }) {
   if (layout === 'margin') {
     return (

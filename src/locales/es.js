@@ -386,6 +386,7 @@ const es = {
       font: 'Letra',
       spacing: 'Espaciado',
       page: 'Página',
+      decoration: 'Decoración',
     },
     layout: 'Distribución',
     layouts: {
@@ -417,6 +418,8 @@ const es = {
     linkStyles: { short: 'Cortos', full: 'Completos' },
     linkNote: 'Cortos: «tuweb.es» en vez de «https://www.tuweb.es/». El enlace funciona igual.',
     headerFill: 'Fondo de la cabecera',
+    headerShape: 'Borde inferior del fondo',
+    headerShapes: { straight: 'Recto', curved: 'Curvo', diagonal: 'Diagonal' },
     photoNotes: {
       missing: 'Tu CV aún no tiene foto. Puedes añadirla en «Datos personales»; estos ajustes se aplicarán cuando la pongas.',
       anonymous: 'El CV anónimo no muestra la foto. Estos ajustes se aplicarán cuando lo desactives.',
@@ -485,6 +488,14 @@ const es = {
     pageSizes: { auto: 'Automático', A4: 'A4', LETTER: 'Carta' },
     pageSizeNote: (size) => `Automático: el tamaño habitual donde se habla el idioma del CV (${size}). Carta es el de EE. UU. y Canadá.`,
     pageNumbers: 'Número de página (desde la segunda)',
+    decoration: 'Dibujo',
+    decorations: { none: 'Ninguno', leaves: 'Hojas', geometric: 'Formas', waves: 'Ondas', dots: 'Puntos', frame: 'Marco' },
+    decorationNote: 'Van en los márgenes de cada página, en tonos claros de tu color, y nunca tapan el texto.',
+    decorationStrength: 'Intensidad',
+    decorationStrengths: ['Suave', 'Marcada'],
+    decorationPlace: 'Posición',
+    decorationPlaces: { corner: 'Una esquina', opposite: 'Dos esquinas', top: 'A lo ancho' },
+    decorationBelowNote: 'Con fondo en la cabecera, el dibujo baja a la parte de abajo de la página.',
   },
   file: {
     name: 'Nombre del archivo',

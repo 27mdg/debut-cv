@@ -4,7 +4,7 @@ import { designChoices, fonts } from '../../data/design.js'
 import { templateInfo } from '../../templates/list.js'
 import { isCustomized, lookInfo } from '../../templates/looks.js'
 import {
-  ArrowIcon, ColorsIcon, EntriesIcon, FontIcon, LayoutIcon, PersonIcon, PhotoIcon, SpacingIcon, StarIcon, TemplatesIcon, TitleIcon,
+  ArrowIcon, ColorsIcon, EntriesIcon, FontIcon, LayoutIcon, LeafIcon, PersonIcon, PhotoIcon, SpacingIcon, StarIcon, TemplatesIcon, TitleIcon,
 } from '../Icons.jsx'
 import { Thumbnail } from '../TemplatePicker.jsx'
 import Segmented from '../Segmented.jsx'
@@ -14,7 +14,7 @@ import FontMenu from '../FontMenu.jsx'
 import SpacingMenu from '../SpacingMenu.jsx'
 import Select from '../form/Select.jsx'
 import OptionTiles from './OptionTiles.jsx'
-import { ContactPicture, DatePicture, LayoutPicture, LevelPicture, PhotoShapePicture, SkillsPicture, TitlePicture } from './pictures.jsx'
+import { ContactPicture, DatePicture, DecorationPicture, LayoutPicture, LevelPicture, PhotoShapePicture, SkillsPicture, TitlePicture } from './pictures.jsx'
 
 function Group({ title, icon: Icon, children }) {
   return (
@@ -85,6 +85,9 @@ function Header({ design, onChange }) {
           options={designChoices.linkStyle.map((value) => ({ value, label: t.linkStyles[value] }))}/>
       </Option>
       <Choice name="headerFill" title={t.headerFill} labels={t.fills} design={design} onChange={onChange}/>
+      {design.headerFill !== 'none' && (
+        <Choice name="headerShape" title={t.headerShape} labels={t.headerShapes} design={design} onChange={onChange}/>
+      )}
     </>
   )
 }
@@ -259,6 +262,32 @@ function PageOptions({ design, onChange }) {
   )
 }
 
+function Decoration({ design, onChange }) {
+  const t = texts.design
+  const motifs = designChoices.decoration.map((value) => ({
+    value, label: t.decorations[value], picture: <DecorationPicture motif={value}/>,
+  }))
+  const motif = design.decoration
+  return (
+    <>
+      <Option title={t.decoration}>
+        <p className="menu-note">{t.decorationNote}</p>
+        <OptionTiles label={t.decoration} options={motifs} value={motif} onChange={(value) => onChange('decoration', value)}/>
+      </Option>
+      {motif !== 'none' && (
+        <Choice name="decorationStrength" title={t.decorationStrength} labels={t.decorationStrengths} design={design} onChange={onChange}/>
+      )}
+      {motif !== 'none' && motif !== 'frame' && (
+        <Option title={t.decorationPlace}>
+          <Segmented label={t.decorationPlace} value={design.decorationPlace} onChange={(value) => onChange('decorationPlace', value)}
+            options={designChoices.decorationPlace.map((value) => ({ value, label: t.decorationPlaces[value] }))}/>
+          {design.headerFill !== 'none' && <p className="menu-note design-after">{t.decorationBelowNote}</p>}
+        </Option>
+      )}
+    </>
+  )
+}
+
 function Structure({ design, sections, onChange }) {
   const t = texts.design
   const layouts = designChoices.layout.map((value) => ({
@@ -360,6 +389,9 @@ function DesignPanel({ template, design, sections, photo, showLevels, onShowLeve
             </Group>
             <Group title={t.groups.page} icon={TemplatesIcon}>
               <PageOptions design={design} onChange={onChange}/>
+            </Group>
+            <Group title={t.groups.decoration} icon={LeafIcon}>
+              <Decoration design={design} onChange={onChange}/>
             </Group>
           </>
         ) : (

@@ -208,6 +208,10 @@ export function HandIcon() {
   )
 }
 
+export function LeafIcon() {
+  return <Icon><path d="M5 19c0-8 5-14 14-14c0 9-6 14-14 14z"/><path d="M5 19l8-8"/></Icon>
+}
+
 export function SparkleIcon() {
   return <Icon><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16v4M17 18h4"/></Icon>
 }
