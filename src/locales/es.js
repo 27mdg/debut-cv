@@ -345,7 +345,7 @@ const es = {
     hue: 'Tono',
     hex: 'Código del color',
   },
-  // Only template and look names: the ids must match src/templates/list.js and looks.js
+  // The looks' names: the ids must match src/templates/looks.js
   templates: {
     sobrio: 'Sobrio',
     elegante: 'Elegante',
@@ -363,11 +363,6 @@ const es = {
     geometrico: 'Geométrico',
     ondas: 'Ondas',
     estudio: 'Estudio',
-    arch: 'Arco',
-    banner: 'Franja',
-    timeline: 'Trayectoria',
-    contrast: 'Contraste',
-    minimal: 'Sereno',
   },
   // The picker's tabs; the ids are the looks' `group` (src/templates/looks.js)
   templateGroups: {
@@ -387,7 +382,6 @@ const es = {
     resetHint: (name) => `Volver al diseño original de «${name}»`,
     resetUndo: (name) => `Has restablecido «${name}».`,
     custom: 'Personalizado',
-    oldTemplate: 'Esta plantilla no se puede personalizar. Elige una de las nuevas en «Plantillas».',
     groups: {
       structure: 'Estructura',
       header: 'Cabecera',

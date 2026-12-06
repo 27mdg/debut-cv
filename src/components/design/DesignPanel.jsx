@@ -2,7 +2,7 @@ import { memo } from 'react'
 import texts from '../../locales/index.js'
 import { designChoices, fonts } from '../../data/design.js'
 import { templateInfo } from '../../templates/list.js'
-import { isCustomized, lookInfo } from '../../templates/looks.js'
+import { isCustomized } from '../../templates/looks.js'
 import {
   ArrowIcon, ColorsIcon, EntriesIcon, FontIcon, LayoutIcon, LeafIcon, PersonIcon, PhotoIcon, SpacingIcon, StarIcon, TemplatesIcon, TitleIcon,
 } from '../Icons.jsx'
@@ -332,10 +332,9 @@ function Structure({ design, sections, onChange }) {
  */
 function DesignPanel({ template, design, sections, photo, showLevels, onShowLevels, onChange, onReset, onClose }) {
   const t = texts.design
-  const look = lookInfo(template)
-  const name = texts.templates[template] ?? template
-  const customized = look && isCustomized(design, look)
-  const info = templateInfo(template)
+  const look = templateInfo(template)
+  const name = texts.templates[look.id] ?? look.id
+  const customized = isCustomized(design, look)
 
   return (
     <aside className="design-panel" aria-label={t.title}>
@@ -348,55 +347,47 @@ function DesignPanel({ template, design, sections, photo, showLevels, onShowLeve
           <Thumbnail id={template}/>
           <div className="design-look-text">
             <b>{name}</b>
-            {look && <small>{texts.templateGroups[look.group]} · {t.layouts[look.design.layout]}</small>}
+            <small>{texts.templateGroups[look.group]} · {t.layouts[look.design.layout]}</small>
             {customized && <span className="section-badge">{t.custom}</span>}
           </div>
-          {look && (
-            <button type="button" className="btn btn-ghost btn-small design-reset" disabled={!customized}
-              data-hint={t.resetHint(name)} onClick={onReset}>
-              {t.reset}
-            </button>
-          )}
+          <button type="button" className="btn btn-ghost btn-small design-reset" disabled={!customized}
+            data-hint={t.resetHint(name)} onClick={onReset}>
+            {t.reset}
+          </button>
         </div>
-        {look ? (
-          <>
-            <Group title={t.groups.structure} icon={LayoutIcon}>
-              <Structure design={design} sections={sections} onChange={onChange}/>
-            </Group>
-            <Group title={t.groups.colour} icon={ColorsIcon}>
-              <Colour design={design} defaultColor={info.defaultColor} onChange={onChange}/>
-            </Group>
-            <Group title={t.groups.font} icon={FontIcon}>
-              <Lettering design={design} defaultFont={info.defaultFont} onChange={onChange}/>
-            </Group>
-            <Group title={t.groups.spacing} icon={SpacingIcon}>
-              <SpacingMenu design={design} onChange={onChange}/>
-            </Group>
-            <Group title={t.groups.header} icon={PersonIcon}>
-              <Header design={design} onChange={onChange}/>
-            </Group>
-            <Group title={t.groups.photo} icon={PhotoIcon}>
-              <Photo design={design} photo={photo} onChange={onChange}/>
-            </Group>
-            <Group title={t.groups.titles} icon={TitleIcon}>
-              <Titles design={design} onChange={onChange}/>
-            </Group>
-            <Group title={t.groups.entries} icon={EntriesIcon}>
-              <Entries design={design} onChange={onChange}/>
-            </Group>
-            <Group title={t.groups.skills} icon={StarIcon}>
-              <Skills design={design} showLevels={showLevels} onShowLevels={onShowLevels} onChange={onChange}/>
-            </Group>
-            <Group title={t.groups.page} icon={TemplatesIcon}>
-              <PageOptions design={design} onChange={onChange}/>
-            </Group>
-            <Group title={t.groups.decoration} icon={LeafIcon}>
-              <Decoration design={design} onChange={onChange}/>
-            </Group>
-          </>
-        ) : (
-          <p className="menu-note design-old">{t.oldTemplate}</p>
-        )}
+        <Group title={t.groups.structure} icon={LayoutIcon}>
+          <Structure design={design} sections={sections} onChange={onChange}/>
+        </Group>
+        <Group title={t.groups.colour} icon={ColorsIcon}>
+          <Colour design={design} defaultColor={look.defaultColor} onChange={onChange}/>
+        </Group>
+        <Group title={t.groups.font} icon={FontIcon}>
+          <Lettering design={design} defaultFont={look.defaultFont} onChange={onChange}/>
+        </Group>
+        <Group title={t.groups.spacing} icon={SpacingIcon}>
+          <SpacingMenu design={design} onChange={onChange}/>
+        </Group>
+        <Group title={t.groups.header} icon={PersonIcon}>
+          <Header design={design} onChange={onChange}/>
+        </Group>
+        <Group title={t.groups.photo} icon={PhotoIcon}>
+          <Photo design={design} photo={photo} onChange={onChange}/>
+        </Group>
+        <Group title={t.groups.titles} icon={TitleIcon}>
+          <Titles design={design} onChange={onChange}/>
+        </Group>
+        <Group title={t.groups.entries} icon={EntriesIcon}>
+          <Entries design={design} onChange={onChange}/>
+        </Group>
+        <Group title={t.groups.skills} icon={StarIcon}>
+          <Skills design={design} showLevels={showLevels} onShowLevels={onShowLevels} onChange={onChange}/>
+        </Group>
+        <Group title={t.groups.page} icon={TemplatesIcon}>
+          <PageOptions design={design} onChange={onChange}/>
+        </Group>
+        <Group title={t.groups.decoration} icon={LeafIcon}>
+          <Decoration design={design} onChange={onChange}/>
+        </Group>
       </div>
     </aside>
   )

@@ -1,5 +1,5 @@
 const initialCv = {
-  template: 'arch',
+  template: 'sobrio',
   // The CV's language ('es', 'en-GB'); empty = the site's (roadmap item 44 lets them differ)
   language: '',
   // Empty = automatic ('CV - First Last')

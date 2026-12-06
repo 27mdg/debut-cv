@@ -1,6 +1,7 @@
 import initialCv from './initialCv.js'
 import { isCustomKey } from './sections.js'
 import templates from '../templates/list.js'
+import { lookInfo, oldTemplateLooks, withLook } from '../templates/looks.js'
 import { knownCvLanguage } from '../locales/index.js'
 import { designChoices } from './design.js'
 
@@ -73,6 +74,13 @@ export function cvFromData(data) {
   cv.design = validDesign(cv.design, cv.sectionOrder)
   if (typeof cv.sectionSettings !== 'object' || cv.sectionSettings === null || Array.isArray(cv.sectionSettings)) {
     cv.sectionSettings = {}
+  }
+  // The first templates became looks: the closest one, keeping a colour or font the user chose
+  // (empty meant the old template's own, so the look's is used instead)
+  if (oldTemplateLooks[cv.template]) {
+    const { color, customColor, font } = cv.design
+    cv.template = oldTemplateLooks[cv.template]
+    cv.design = { ...withLook(cv.design, lookInfo(cv.template)), color, customColor, font }
   }
   // Templates can be removed (e.g. the first 'classic' and 'modern')
   if (!templates.some((t) => t.id === cv.template)) {

@@ -20,7 +20,8 @@ import StartCard from './components/form/StartCard.jsx'
 import { isBlankCv, profileOrder, profiles } from './data/start.js'
 import sections, { optionalSections, customFields, isCustomKey, newCustomKey } from './data/sections.js'
 import { hasText, sectionTitle } from './templates/format.js'
-import { lookInfo, withLook } from './templates/looks.js'
+import { withLook } from './templates/looks.js'
+import { templateInfo } from './templates/list.js'
 import Section from './components/form/Section.jsx'
 import ListSection from './components/form/ListSection.jsx'
 import SortableSections from './components/form/SortableSections.jsx'
@@ -235,17 +236,12 @@ function App() {
     latestCv.current = cv
   }, [cv])
 
-  // A new template or look starts with its own colour, font and options, so it looks like its
+  // A new look starts with its own colour, font and options, so it looks like its
   // thumbnail. That wipes the user's own options, so «Deshacer» brings back the previous design.
   const changeTemplate = useCallback((id) => {
     const { template, design } = latestCv.current
     if (id === template) return
-    const look = lookInfo(id)
-    setCv((previous) => ({
-      ...previous,
-      template: id,
-      design: look ? withLook(previous.design, look) : { ...previous.design, color: '', font: '' },
-    }))
+    setCv((previous) => ({ ...previous, template: id, design: withLook(previous.design, templateInfo(id)) }))
     offerUndo(texts.undo.template(texts.templates[id] ?? id), () => {
       setCv((previous) => ({ ...previous, template, design }))
     })
@@ -254,9 +250,7 @@ function App() {
   // «Restablecer» in «Modo diseño»: the look's own design again, with «Deshacer»
   const resetDesign = useCallback(() => {
     const { template, design } = latestCv.current
-    const look = lookInfo(template)
-    if (!look) return
-    setCv((previous) => ({ ...previous, design: withLook(previous.design, look) }))
+    setCv((previous) => ({ ...previous, design: withLook(previous.design, templateInfo(template)) }))
     offerUndo(texts.design.resetUndo(texts.templates[template] ?? template), () => {
       setCv((previous) => ({ ...previous, design }))
     })

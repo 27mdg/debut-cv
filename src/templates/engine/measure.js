@@ -6,12 +6,31 @@ import { Font } from '@react-pdf/renderer'
 
 const weights = [400, 700]
 
+// The font library keeps each letter shape once, with the letters it stands for. A shape first
+// met as a piece of another (the «O» inside «Ó», when a PDF is saved) is kept with none, and a
+// later PDF then loses a letter and breaks the line in the wrong place («rganización ... S /
+// ostenible»). So a shape kept with no letters gets them the next time they are known.
+function keepLetters(font) {
+  if (!font || font.lettersKept || typeof font.getGlyph !== 'function') return
+  const getGlyph = font.getGlyph.bind(font)
+  font.getGlyph = (id, codePoints = []) => {
+    const glyph = getGlyph(id, codePoints)
+    if (glyph && codePoints.length && !glyph.codePoints?.length) glyph.codePoints = codePoints
+    return glyph
+  }
+  font.lettersKept = true
+}
+
 /** Loads both weights of each family, so their widths can be measured while drawing. */
 export async function prepareFonts(families) {
-  await Promise.all(families.flatMap((fontFamily) => weights.map((fontWeight) => (
-    // A font that fails to load is only not measured; react-pdf reports the failure itself
-    Font.load({ fontFamily, fontWeight }).catch(() => {})
-  ))))
+  await Promise.all(families.flatMap((fontFamily) => weights.map(async (fontWeight) => {
+    try {
+      await Font.load({ fontFamily, fontWeight })
+      keepLetters(loadedFont(fontFamily, fontWeight === 700))
+    } catch {
+      // A font that fails to load is only not measured; react-pdf reports the failure itself
+    }
+  })))
 }
 
 function loadedFont(family, bold) {

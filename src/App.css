@@ -391,7 +391,6 @@ button:hover .trash-lid { rotate: -16deg; }
 .design-look-text b { font-size: 15px; }
 .design-look-text small { color: var(--ink-muted); font-size: 13px; }
 .design-reset { flex: none; color: var(--forest); }
-.design-old { margin: 4px 6px; }
 /* The form's section cards, a size smaller */
 .design-panel .design-group { padding-inline: 14px; }
 .design-panel .design-group + .design-group { margin-top: 10px; }

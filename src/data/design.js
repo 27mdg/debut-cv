@@ -123,7 +123,7 @@ export const dateFormats = ['short', 'long', 'numeric']
 // One accent colour per option; each template derives the tones it needs from it
 // The colours most advised for CVs, most advised first: navy and blue (trust), charcoal and black
 // (serious, print well), dark greens (calm; health, environment, tech), burgundy as an accent and
-// taupe (Arco's own). Bright, orange and near-duplicate shades were left out; any other colour
+// taupe (Estudio's own). Bright, orange and near-duplicate shades were left out; any other colour
 // is the custom one. A saved id that is no longer here falls back to the template's colour.
 export const colors = [
   { id: 'navy', value: '#233a5c' },

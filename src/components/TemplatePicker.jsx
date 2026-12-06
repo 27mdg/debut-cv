@@ -71,8 +71,7 @@ function useWheelSideways(strip) {
   }, [strip])
 }
 
-// The tabs: every group that has a look, in this order. The first templates have no group and
-// only show under «Todas».
+// The tabs: every group that has a look, in this order
 const groupOrder = ['classic', 'modern', 'compact', 'creative']
 const groups = ['all', ...groupOrder.filter((group) => templates.some((t) => t.group === group))]
 
