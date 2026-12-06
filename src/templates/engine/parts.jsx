@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import { View, Image, Link } from '@react-pdf/renderer'
+import { View, Image, Link, Svg, Path } from '@react-pdf/renderer'
 import Text from '../parts/Text.jsx'
 import { fullUrl, hasText } from '../format.js'
 import { PdfIcon, SectionIcon } from '../parts/icons.jsx'
@@ -307,21 +307,31 @@ export function Header({ cv, details, ctx, bleed, withPhoto = true }) {
   const fill = ctx.design.headerFill
   if (fill === 'none') return <HeaderContent cv={cv} details={details} ctx={ctx} withPhoto={withPhoto}/>
   const inner = fill === 'strong' ? { ...ctx, v: onFill(ctx.v) } : ctx
+  const colour = fill === 'strong' ? ctx.v.accent : ctx.v.accentLight
   return (
-    <View
-      style={{
-        marginTop: -bleed.top,
-        marginLeft: -bleed.left,
-        marginRight: -bleed.right,
-        paddingTop: bleed.top,
-        paddingLeft: bleed.left,
-        paddingRight: bleed.right,
-        paddingBottom: 18,
-        backgroundColor: fill === 'strong' ? ctx.v.accent : ctx.v.accentLight,
-      }}
-    >
-      <HeaderContent cv={cv} details={details} ctx={inner} withPhoto={withPhoto}/>
+    <View style={{ marginTop: -bleed.top, marginLeft: -bleed.left, marginRight: -bleed.right }}>
+      <View style={{ paddingTop: bleed.top, paddingLeft: bleed.left, paddingRight: bleed.right, paddingBottom: 18, backgroundColor: colour }}>
+        <HeaderContent cv={cv} details={details} ctx={inner} withPhoto={withPhoto}/>
+      </View>
+      <HeaderEdge shape={ctx.design.headerShape} width={ctx.width + bleed.left + bleed.right} colour={colour} scale={ctx.v.scale}/>
     </View>
+  )
+}
+
+// The fill's lower edge as a curve or a slope, hanging below the coloured box: it takes room of
+// its own, so the header's text never sits on the part that turns white
+function HeaderEdge({ shape, width, colour, scale }) {
+  if (shape !== 'curved' && shape !== 'diagonal') return null
+  const depth = Math.round(22 * scale)
+  const w = Math.round(width * 100) / 100
+  const d = shape === 'curved'
+    ? `M0 0 L${w} 0 Q${w / 2} ${depth * 2} 0 0 Z`
+    : `M0 0 L${w} 0 L0 ${depth} Z`
+  return (
+    // A hair of overlap, so no light seam shows between the box and its edge
+    <Svg width={w} height={depth} viewBox={`0 0 ${w} ${depth}`} style={{ marginTop: -0.5 }}>
+      <Path d={d} fill={colour}/>
+    </Svg>
   )
 }
 
